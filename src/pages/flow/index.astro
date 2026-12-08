@@ -1,0 +1,214 @@
+---
+// ご依頼の流れと、よくあるご質問。
+// 書いてあるのは、実際の案件で繰り返している進め方だけ。回数・金額・期日など案件ごとに変わる条件は載せず、見積書に書く。
+import Base from '../../layouts/Base.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Phrased from '../../components/Phrased.astro';
+
+const steps = [
+  {
+    name: 'ご相談',
+    text: [
+      'お問い合わせフォームまたはメールでご連絡ください。決まっていないことが多い段階でも構いません。',
+      '用途や公開先、ご希望の時期が分かると、その後が早く進みます。',
+    ],
+  },
+  {
+    name: '打ち合わせ',
+    text: [
+      'オンラインまたは対面でお話をうかがいます。',
+      'まず事業の内容と、動画で伝えたいことをうかがいます。そのうえで、本数・長さ・縦横、撮影の場所と日程、出演される方、公開後の使い方を確認します。',
+    ],
+  },
+  {
+    name: 'お見積り',
+    text: [
+      '内容が固まった段階で、見積書をお送りします。金額は幅ではなく固定額で、税抜と税込の両方を記載します。',
+      '含まれる作業の範囲、修正の回数、交通費などの実費も、見積書に明記します。',
+    ],
+  },
+  {
+    name: '撮影前の準備',
+    text: [
+      '構成案や台本をこちらで作成し、確認していただきます。',
+      'セミナーやイベントの撮影では、当日の進行、機材の接続、音声の取り方を事前に書面で確認します。必要に応じて、会場にも直接確認します。',
+    ],
+  },
+  {
+    name: '撮影',
+    text: ['内容に応じて、1名または2名の体制で撮影します。2名になる場合は、あらかじめ見積書に記載します。'],
+  },
+  {
+    name: '編集とご確認',
+    text: [
+      '確認用の映像を、オンラインで見られるリンクでお送りします。修正のご要望はまとめてお知らせください。反映したものを、もう一度ご確認いただきます。',
+      '見積りの範囲を超える作業が必要になった場合は、着手する前に金額をお伝えします。こちらの誤りによる修正に、費用はかかりません。',
+    ],
+  },
+  {
+    name: '納品とご請求',
+    text: ['ご指定の形式で納品し、納品後に請求書をお送りします。適格請求書（インボイス）に対応しています。'],
+  },
+];
+
+const faq = [
+  {
+    q: '納期はどのくらいですか。',
+    a: [
+      '内容によって変わります。確認用の映像は、撮影から1〜2週間でお出しすることが多いですが、長さや素材の量によっては、それ以上かかります。',
+      '納品までの日数は、ご確認にかかる期間によっても変わります。日程は、お見積りの際に日付でお伝えします。',
+    ],
+  },
+  {
+    q: '横浜以外でも依頼できますか。',
+    a: [
+      '全国へうかがいます。これまでに大阪、愛知、仙台などで撮影しています。',
+      '神奈川・東京以外の場合は、交通費などの実費をお見積りに含めます。',
+    ],
+  },
+  {
+    q: '撮影だけ、編集だけの依頼もできますか。',
+    a: ['お受けしています。撮影した素材をそのままお渡しする形にも、お手元の素材を編集する形にも対応します。'],
+  },
+  {
+    q: '医療や美容など、表現の確認が必要な分野にも対応できますか。',
+    a: [
+      '対応しています。台本や字幕の文言を、貴社のご担当の方に事前に確認していただく工程を組み込んで進めます。',
+      '気になる表現があれば、こちらからもお伝えします。表現の可否は、貴社のご判断に従います。',
+    ],
+  },
+  {
+    q: '完成した動画は、制作実績として公開されますか。',
+    a: ['事前にご了承をいただいたものだけを掲載します。社名や製品名の表記も、そのときに確認します。'],
+  },
+  {
+    q: '支払いの時期や、延期・キャンセルの扱いはどうなりますか。',
+    a: ['お支払いは、納品後のご請求が基本です。期日や、延期・キャンセルの扱いは、お見積りの際に書面で取り決めます。'],
+  },
+];
+---
+
+<Base title="ご依頼の流れ" description="ご相談から納品までの進め方と、よくいただくご質問です。お見積りは内容が固まってから固定額でお出しし、追加の作業は着手前に金額をお伝えします。">
+  <div class="container page flow">
+    <span class="label load">Flow</span>
+    <h1 class="display page-title load"><Phrased text="ご依頼の|流れ" /></h1>
+    <p class="intro load">ご相談から納品までの進め方です。内容や規模によって変わる条件は、お見積りの際に書面でお伝えします。</p>
+
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li class="step grid12 rise">
+            <span class="num caption dim">{String(i + 1).padStart(2, '0')}</span>
+            <h2 class="display">{s.name}</h2>
+            <div class="body">
+              {s.text.map((t) => <p>{t}</p>)}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <section class="faq" aria-labelledby="faq-title">
+      <span class="label">FAQ</span>
+      <h2 id="faq-title" class="display faq-title">よくあるご質問</h2>
+      <dl>
+        {
+          faq.map((f) => (
+            <div class="qa grid12 rise">
+              <dt class="display">{f.q}</dt>
+              <dd>
+                {f.a.map((t) => <p>{t}</p>)}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+
+  <ContactCta lead="まずはお気軽にお問い合わせください。" />
+</Base>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    margin: var(--head-gap) 0 0;
+    color: var(--text-sub);
+  }
+
+  /* 番号1列、見出し4列、本文は7列目から（About・Contact と同じ割り方）。各段の上に罫線 */
+  .steps {
+    margin: var(--block-gap) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step,
+  .qa {
+    align-items: baseline;
+    row-gap: 12px;
+    padding-block: var(--head-gap);
+    border-top: 1px solid var(--line);
+  }
+  .num {
+    grid-column: 1 / 2;
+    letter-spacing: 0.1em;
+  }
+  .step h2 {
+    grid-column: 2 / 6;
+    margin: 0;
+    font-size: var(--fs-name);
+    line-height: 1.5;
+  }
+  .body {
+    grid-column: 7 / 13;
+  }
+  .body p,
+  dd p {
+    max-width: var(--measure);
+    margin: 0;
+    color: var(--text-sub);
+  }
+  .body p + p,
+  dd p + p {
+    margin-top: 0.9em;
+  }
+
+  .faq {
+    margin-top: var(--section-gap);
+  }
+  .faq-title {
+    margin: var(--label-gap) 0 var(--block-gap);
+    font-size: var(--fs-heading);
+    line-height: 1.7;
+  }
+  dl {
+    margin: 0;
+  }
+  dt {
+    grid-column: 1 / 6;
+    font-size: var(--fs-card);
+    line-height: 1.7;
+  }
+  dd {
+    grid-column: 7 / 13;
+    margin: 0;
+  }
+
+  @media (max-width: 760px) {
+    .num,
+    .step h2,
+    .body,
+    dt,
+    dd {
+      grid-column: 1 / -1;
+    }
+    .step,
+    .qa {
+      row-gap: 8px;
+    }
+    .body,
+    dd {
+      margin-top: 8px;
+    }
+  }
+</style>

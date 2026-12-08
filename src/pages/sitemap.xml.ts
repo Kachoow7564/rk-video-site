@@ -15,6 +15,7 @@ export const GET: APIRoute = async () => {
     ...WORKS.map((w) => ({ path: `/works/${w.slug}/` })),
     ...(list.length ? [{ path: '/blog/', lastmod: isoDate(list[0].data.updated ?? list[0].data.date) }] : []),
     ...list.map((p) => ({ path: `/blog/${p.id}/`, lastmod: isoDate(p.data.updated ?? p.data.date) })),
+    { path: '/flow/' },
     { path: '/contact/' },
     { path: '/privacy/' },
   ];
