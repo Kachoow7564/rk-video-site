@@ -13,7 +13,7 @@ const steps = [
   },
   {
     name: '打ち合わせ',
-    text: ['オンラインまたは対面で、事業の内容と、動画で伝えたいことをうかがいます。用途、撮影の場所と日程も、ここで確認します。'],
+    text: ['オンラインまたは対面で、制作の目的と用途をうかがいます。本数や長さ、撮影の場所と日程も、ここで確認します。'],
   },
   {
     name: 'お見積り',
@@ -21,7 +21,7 @@ const steps = [
   },
   {
     name: '準備と撮影',
-    text: ['構成案や台本をこちらで作成し、ご確認いただいてから撮影します。'],
+    text: ['構成案や台本、当日の進め方を事前にお送りし、ご確認いただいてから撮影します。'],
   },
   {
     name: '編集とご確認',
@@ -148,8 +148,8 @@ const faq = [
     justify-self: center;
     width: clamp(64px, 7vw, 104px);
     margin-block: calc(var(--pad) * -1) calc(var(--pad) * -1 - 34px); /* 下の段に少し重ねる */
-    background: var(--text);
-    opacity: calc(0.03 + 0.15 * var(--k)); /* 1段目はごく薄く、最後の段でいちばん濃く */
+    background: var(--brand);
+    opacity: calc(0.5 + 0.5 * var(--k)); /* 1段目でも形が見える濃さから始め、最後の段でいちばん濃く */
     clip-path: polygon(0 0, 50% 34px, 100% 0, 100% calc(100% - 34px), 50% 100%, 0 calc(100% - 34px));
     pointer-events: none;
   }
