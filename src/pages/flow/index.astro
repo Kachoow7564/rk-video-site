@@ -62,9 +62,10 @@ const faq = [
     <ol class="steps">
       {
         steps.map((s, i) => (
-          <li class="step grid12 rise">
-            <span class="num caption dim">{String(i + 1).padStart(2, '0')}</span>
+          <li class="step rise">
+            <span class="num display">{String(i + 1).padStart(2, '0')}</span>
             <h2 class="display">{s.name}</h2>
+            <span class="chev" aria-hidden="true" style={`--k:${(i / (steps.length - 1)).toFixed(2)}`} />
             <div class="body">
               {s.text.map((t) => <p>{t}</p>)}
             </div>
@@ -101,28 +102,56 @@ const faq = [
     color: var(--text-sub);
   }
 
-  /* 番号1列、見出し4列、本文は7列目から（About・Contact と同じ割り方）。各段の上に罫線 */
+  /* 大きな番号を縦線でつなぎ、上から下へ読み進める形にする。段ごとの横罫は引かない。
+     見出しと本文のあいだには、下向きの山形（＞を下に向けた形）を段ごとに重ね、下へ行くほど濃くする */
   .steps {
+    --pad: calc(var(--head-gap) * 0.9);
     margin: var(--block-gap) 0 0;
     padding: 0;
     list-style: none;
   }
-  .step,
-  .qa {
+  /* 列は .grid12 と同じ割り方。スマホで2列にするため、共通の .grid12 は使わずここで定義する */
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
     align-items: baseline;
     row-gap: 12px;
-    padding-block: var(--head-gap);
-    border-top: 1px solid var(--line);
+    padding-block: var(--pad);
   }
   .num {
     grid-column: 1 / 2;
-    letter-spacing: 0.1em;
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  /* 番号の下から、次の番号の上まで */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.35rem;
+    top: calc(var(--pad) + 3.4rem);
+    bottom: calc(0.6rem - var(--pad));
+    width: 1px;
+    background: var(--muted);
   }
   .step h2 {
-    grid-column: 2 / 6;
+    grid-column: 2 / 5;
     margin: 0;
     font-size: var(--fs-name);
     line-height: 1.5;
+  }
+  .chev {
+    grid-column: 5 / 7;
+    align-self: stretch;
+    justify-self: center;
+    width: clamp(64px, 7vw, 104px);
+    margin-block: calc(var(--pad) * -1) calc(var(--pad) * -1 - 34px); /* 下の段に少し重ねる */
+    background: var(--text);
+    opacity: calc(0.03 + 0.15 * var(--k)); /* 1段目はごく薄く、最後の段でいちばん濃く */
+    clip-path: polygon(0 0, 50% 34px, 100% 0, 100% calc(100% - 34px), 50% 100%, 0 calc(100% - 34px));
+    pointer-events: none;
   }
   .body {
     grid-column: 7 / 13;
@@ -136,6 +165,12 @@ const faq = [
   .body p + p,
   dd p + p {
     margin-top: 0.9em;
+  }
+  .qa {
+    align-items: baseline;
+    row-gap: 12px;
+    padding-block: var(--head-gap);
+    border-top: 1px solid var(--line);
   }
 
   .faq {
@@ -160,18 +195,35 @@ const faq = [
   }
 
   @media (max-width: 760px) {
-    .num,
+    /* 番号と縦線を左の列に、見出しと本文を右の列に置く */
+    .step {
+      grid-template-columns: 3.4rem 1fr;
+      column-gap: 0;
+      row-gap: 6px;
+    }
+    .num {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      font-size: 1.9rem;
+    }
+    .step:not(:last-child)::after {
+      left: 0.95rem;
+      top: calc(var(--pad) + 2.6rem);
+    }
     .step h2,
-    .body,
+    .body {
+      grid-column: 2;
+    }
+    .chev {
+      display: none;
+    }
     dt,
     dd {
       grid-column: 1 / -1;
     }
-    .step,
     .qa {
       row-gap: 8px;
     }
-    .body,
     dd {
       margin-top: 8px;
     }
