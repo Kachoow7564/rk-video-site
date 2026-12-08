@@ -1,0 +1,112 @@
+---
+// Contact への誘導。横幅いっぱいの大きな1行。
+// lead を渡すと前文つき（読み終えた後のページ用）、省略すると前文なし（Home 用）
+// photo={false} で写真なし（実績の各ページ用。作品のあとに本人の写真を出さない）。そのときは上に罫線を引く
+import { url } from '../lib/url';
+
+interface Props {
+  lead?: string;
+  photo?: boolean;
+}
+const { lead, photo = true } = Astro.props;
+---
+
+<section class:list={['contact', 'rise', { plain: !photo }]}>
+  <div class="container">
+    {photo && (
+      <figure class="walk">
+        <picture>
+          <source
+            media="(max-width: 760px)"
+            srcset={`${url('/images/contact-walk-narrow-800.jpg')} 800w, ${url('/images/contact-walk-narrow-1200.jpg')} 1200w`}
+            sizes="100vw"
+          />
+          <img
+            class="self-photo"
+            src={url('/images/contact-walk-wide-1400.jpg')}
+            srcset={`${url('/images/contact-walk-wide-1400.jpg')} 1400w, ${url('/images/contact-walk-wide-1920.jpg')} 1920w, ${url('/images/contact-walk-wide-2560.jpg')} 2560w`}
+            sizes="(max-width: 1440px) 86vw, 1240px"
+            alt="カメラを手に歩く加藤良輔の後ろ姿"
+            width="1400"
+            height="600"
+            loading="lazy"
+          />
+        </picture>
+      </figure>
+    )}
+    {lead && <p class="lead">{lead}</p>}
+    <a href={url('/contact/')}>
+      <span class="word display">Contact</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .contact {
+    margin-top: var(--section-gap);
+    /* 上の区切りは写真（本文と同じ幅）、下の線はフッターの罫線 */
+  }
+  .plain {
+    border-top: 1px solid var(--line);
+  }
+  .walk {
+    margin: 0;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .walk img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    /* ページの終わりで主張しすぎないよう、ほかの本人写真（0.78）より暗くする */
+    filter: grayscale(1) contrast(1.08) brightness(0.6);
+  }
+  @media (max-width: 760px) {
+    .walk img {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  .lead {
+    margin: 0;
+    padding-top: var(--head-gap);
+    color: var(--text-sub);
+  }
+  a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: clamp(28px, 5vw, 60px);
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .lead + a {
+    padding-top: clamp(8px, 1.5vw, 16px);
+  }
+  .word {
+    font-size: clamp(2.4rem, 9vw, 7rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .arrow {
+    font-size: clamp(1.6rem, 5vw, 4rem);
+    line-height: 1;
+    transition: transform 0.35s var(--ease);
+  }
+  .word {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color 0.3s;
+  }
+  a:hover .word {
+    text-decoration-color: currentColor;
+  }
+  a:hover .arrow {
+    transform: translateX(12px);
+  }
+</style>

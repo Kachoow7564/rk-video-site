@@ -1,0 +1,139 @@
+---
+import Icons from './Icons.astro';
+import { SITE } from '../data/site';
+import { navItems } from '../lib/nav';
+import { url, stripBase } from '../lib/url';
+
+const NAV = await navItems();
+const here = stripBase(Astro.url.pathname).replace(/\/?$/, '/');
+const isCurrent = (href: string) => (href === '/' ? here === '/' : here.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="logo" href={url('/')} aria-label="RK.Videographer ホーム">
+      <img src={url('/images/logo-on-dark.png')} alt="RK VIDEOGRAPHER" width="900" height="125" />
+    </a>
+    <nav class="nav" aria-label="メインメニュー">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="icons">
+      <a href={SITE.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icons name="instagram" /></a>
+      <a href={`mailto:${SITE.email}`} aria-label="メールを送る"><Icons name="mail" /></a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 30px);
+    padding-block: 28px;
+  }
+  .logo {
+    margin-right: auto;
+  }
+  .logo img {
+    width: clamp(170px, 20vw, 230px);
+    height: auto;
+  }
+  .nav ul {
+    display: flex;
+    gap: clamp(16px, 2.4vw, 34px);
+  }
+  .nav ul a {
+    position: relative;
+    display: inline-block;
+    padding: 8px 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--text-sub);
+    transition: color 0.2s;
+  }
+  .nav ul a:hover,
+  .nav ul a[aria-current='page'] {
+    color: var(--text);
+  }
+  .nav ul a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0.16em; /* 最後の字の字間ぶん、下線を短くする */
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease);
+  }
+  .nav ul a:hover::after,
+  .nav ul a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  /* アイコンは36pxの押せる範囲を持つ。絵の右端をページの右端にそろえるため、余白ぶん右へ寄せる */
+  .icons {
+    display: flex;
+    gap: 6px;
+    margin-right: -9.7px;
+  }
+  .icons a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--text);
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .icons a:hover {
+    opacity: 1;
+  }
+
+  /* スマホ：1段目にロゴとアイコン、2段目にメニュー */
+  @media (max-width: 760px) {
+    .inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 16px;
+      padding-block: 16px 6px;
+    }
+    .nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .nav ul {
+      gap: clamp(10px, 9vw - 18px, 24px); /* 5項目（Blog あり）でも幅320pxで1行に収まる間隔 */
+    }
+    .nav ul a {
+      padding: 10px 0;
+      font-size: var(--fs-xs);
+      letter-spacing: 0.12em;
+    }
+    .nav ul a::after {
+      right: 0.12em;
+    }
+    .icons {
+      gap: 0;
+      margin-right: -11.7px;
+    }
+    .icons a {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

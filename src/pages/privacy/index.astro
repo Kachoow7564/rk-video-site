@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../data/site';
+import Phrased from '../../components/Phrased.astro';
+---
+
+<Base title="個人情報の取り扱い" description="RK.Videographer（加藤良輔）の個人情報の取り扱いについて。">
+  <article class="container page policy">
+    <span class="label load">Privacy</span>
+    <h1 class="display page-title load"><Phrased text="個人情報の|取り扱い" /></h1>
+
+    <div class="grid12">
+    <div class="text-col prose">
+
+    <p>RK.Videographer（加藤良輔。以下「当方」）は、お預かりする個人情報を、次のとおり取り扱います。</p>
+
+    <h2>1. 取得する情報</h2>
+    <p>お問い合わせフォームやメールでご連絡いただいた際の、お名前、貴社名・屋号、メールアドレス、お問い合わせ内容。</p>
+
+    <h2>2. 利用する目的</h2>
+    <ul>
+      <li>お問い合わせへの回答と、ご相談・ご依頼への対応</li>
+      <li>お見積もり、ご契約、制作の進行、請求に関するご連絡</li>
+    </ul>
+    <p>これ以外の目的には使用しません。</p>
+
+    <h2>3. 管理と委託</h2>
+    <p>お問い合わせの内容は、Google LLC のサービス（Google Workspace）を使って受信・保管します。漏えいや紛失がないよう、アクセスできる人を当方に限って管理します。</p>
+
+    <h2>4. 第三者への提供</h2>
+    <p>ご本人の同意がある場合と、法令に基づく場合を除き、第三者に提供しません。</p>
+
+    <h2>5. アクセス解析</h2>
+    <p>このサイトでは、利用状況を把握するために Google アナリティクスを使用しています。Google アナリティクスは Cookie を使って、個人を特定しない形で閲覧の情報を集めます。ブラウザの設定で Cookie を無効にすると、集計の対象から外れます。詳しくは <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のポリシー</a>をご覧ください。</p>
+
+    <h2>6. 開示・訂正・削除のご請求</h2>
+    <p>ご自身の情報の開示、訂正、利用の停止、削除をご希望の場合は、下記までご連絡ください。ご本人であることを確認したうえで、遅滞なく対応します。</p>
+
+    <h2>7. お問い合わせ先</h2>
+    <p>
+      RK.Videographer　加藤良輔<br />
+      神奈川県横浜市（詳しい所在地は、ご請求があれば遅滞なくお知らせします）<br />
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </p>
+
+    <p class="date">2026年12月 制定</p>
+    </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: var(--head-gap);
+  }
+  .date {
+    margin-top: var(--head-gap);
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+</style>

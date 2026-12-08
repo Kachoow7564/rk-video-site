@@ -1,0 +1,60 @@
+---
+// ページの終わりに置く「次へ」のリンク（次の作例、次の記事）
+import Phrased from './Phrased.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  href: string;
+  text: string;
+  label?: string;
+  ariaLabel: string;
+}
+const { href, text, label = 'Next', ariaLabel } = Astro.props;
+---
+
+<nav class="next rise" aria-label={ariaLabel}>
+  <a href={url(href)}>
+    <span class="label">{label}</span>
+    <span class="name display"><Phrased text={text} /></span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a>
+</nav>
+
+<style>
+  .next {
+    margin-top: var(--block-gap);
+  }
+  .next a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 10px 24px;
+    padding-top: var(--label-gap);
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .next .label {
+    grid-column: 1 / -1;
+  }
+  .next .name {
+    font-size: var(--fs-name);
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.3s;
+  }
+  .next .arrow {
+    font-size: var(--fs-name);
+    line-height: 1.5;
+    transition: transform 0.35s var(--ease);
+  }
+  .next a:hover .name {
+    text-decoration-color: currentColor;
+  }
+  .next a:hover .arrow {
+    transform: translateX(10px);
+  }
+</style>

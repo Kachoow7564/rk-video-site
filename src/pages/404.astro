@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="ページが見つかりません" description="お探しのページは見つかりませんでした。" noindex>
+  <section class="container page">
+    <span class="label load">404</span>
+    <h1 class="display page-title load">ページが<wbr />見つかりません</h1>
+    <p class="lead load">URLが変わったか、ページがなくなった可能性があります。</p>
+    <ul class="links load">
+      <li><a class="text-link" href={url('/')}>Home <span aria-hidden="true">→</span></a></li>
+      <li><a class="text-link" href={url('/works/')}>制作実績 <span aria-hidden="true">→</span></a></li>
+      <li><a class="text-link" href={url('/contact/')}>お問い合わせ <span aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    max-width: var(--measure);
+    margin: var(--head-gap) 0 0;
+    color: var(--text-sub);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    margin-top: var(--head-gap);
+  }
+</style>

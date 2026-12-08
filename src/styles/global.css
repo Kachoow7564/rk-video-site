@@ -1,0 +1,439 @@
+/* ============================================================
+   rk-video.com 共通スタイル
+
+   色の決まり
+   - 作り手は黒子なので、地は深いダークグレー
+   - 加藤本人の写真は白黒にして明るさを抑える（.self-photo）
+   - 作例の画像だけが色つきで明るく見える
+   - 色を持つのは作例と写真だけ。文字や部品は無彩色にする
+   - 押せる場所は、色ではなく下線・囲み・太字・矢印で示す
+   - #004d4d は面の色として使う（文字には使わない。暗い地では読めない）
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #1b1e1f;
+  --surface: #232728;
+  --text: #eceeed;
+  --text-sub: #b9c0bf;
+  --muted: #858f8e;
+  --line: #363d3d;
+  --strong: #ffffff; /* ホバー時など、いちばん明るい文字 */
+  --brand: #004d4d;
+
+  /* 見出し用の明朝は、使う文字だけを抜き出して同梱する（scripts/subset-font.mjs） */
+  --display: 'RK Display', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
+  --body: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'YuGothic', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, sans-serif;
+
+  --gutter: max(20px, 4.5vw);
+  --max: 1240px;
+  --measure: 31em; /* 本文の行の長さ */
+
+  /* 横の位置は、12列の格子に合わせる（.grid12）。列の間はどのページも同じ */
+  --col-gap: clamp(16px, 2.2vw, 28px);
+
+  /* 縦の間隔は5段階だけ使う */
+  --section-gap: clamp(88px, 12vw, 168px); /* 大きな区切りの間 */
+  --block-gap: clamp(56px, 8vw, 104px); /* ページ内のまとまりの間 */
+  --page-top: clamp(48px, 9vw, 120px); /* ヘッダーから最初の行まで */
+  --head-gap: clamp(28px, 4vw, 48px); /* 見出しから本文まで */
+  --label-gap: 26px; /* 英字ラベルから見出しまで。罫線から中身までも同じ */
+
+  /* 見出しの大きさは5段階だけ使う */
+  --fs-hero: clamp(1.35rem, 6.85vw, 5rem); /* Home の最初の見出し。どの横幅でも1行目（12字）が1行に収まる大きさ */
+  --fs-title: clamp(1.4rem, 6vw, 3.6rem); /* 各ページの題名。どの横幅でも hero より小さく、見出しより大きい */
+  --fs-heading: clamp(1.4rem, 2.6vw, 2.1rem); /* 文になっている見出し */
+  --fs-name: clamp(1.2rem, 2.3vw, 1.8rem); /* 作例名・人名・一覧の項目 */
+  --fs-card: 1.15rem; /* 一覧カードの作例名 */
+
+  /* 本文より小さい文字は3段階だけ使う */
+  --fs-md: 0.9rem; /* リンク、補足の文 */
+  --fs-sm: 0.8rem; /* 作例の種類・業種などの添え書き、メニュー */
+  --fs-xs: 0.7rem; /* 英字ラベル、フッター */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 中身が短いページでも、フッターを画面の下端に置く */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 2;
+  letter-spacing: 0.05em;
+  -webkit-font-smoothing: antialiased;
+  line-break: strict;
+  word-break: auto-phrase; /* 日本語を文節で折り返す（対応ブラウザのみ） */
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+p {
+  margin: 0 0 1.2em;
+}
+p:last-child {
+  margin-bottom: 0;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+figure {
+  margin: 0;
+}
+
+/* 文中のリンク：明るい文字＋下線。ホバーで下線を太くする */
+a {
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.2s, color 0.2s;
+}
+a:hover {
+  color: var(--strong);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  padding: 8px 12px;
+  background: var(--brand);
+  color: #fff;
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* ---------- レイアウト ---------- */
+
+main {
+  flex: 1;
+  padding-bottom: var(--section-gap); /* 本文の終わりからフッターまで */
+}
+/* Contact の帯で終わるページは、帯がそのままフッターの罫線に接する */
+main:has(> .contact) {
+  padding-bottom: 0;
+}
+
+/* 12列の格子。子の位置は grid-column で指定する。スマホでは1列に積む */
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+@media (max-width: 760px) {
+  .grid12 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid12 > * {
+    grid-column: 1 / -1 !important; /* 各ページの列指定より優先して、1列にする */
+  }
+}
+
+/* 添え書き（作例の種類、業種、項目名など） */
+.caption {
+  font-size: var(--fs-sm);
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+  color: var(--text-sub);
+}
+.caption.dim {
+  color: var(--muted);
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  margin-top: var(--section-gap);
+}
+
+/* 各ページの書き出し：ヘッダーからの間、ラベル、題名をそろえる */
+.page {
+  padding-top: var(--page-top);
+}
+.page-title {
+  margin-top: var(--label-gap);
+  font-size: var(--fs-title);
+  line-height: 1.3;
+}
+
+/* ---------- 文字 ---------- */
+
+/* 大きな見出し用の明朝。この class を付けた要素の文字だけがフォントに同梱される */
+.display {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  /* 文節の切れ目（<wbr>）でだけ折り返す。どのブラウザでも同じ位置で折れる */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance; /* 最後の行に1語だけ残さない。対応していないブラウザでは通常の折り返し */
+}
+
+/* 英字ラベル（日本語の見出しより目立たせない） */
+.label {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-sub);
+}
+
+/* ---------- 読みもの（ブログ記事、個人情報の取り扱い） ---------- */
+
+/* 本文は7列ぶんの幅 */
+.grid12 > .text-col {
+  grid-column: 1 / 8;
+}
+@media (max-width: 1023px) {
+  .grid12 > .text-col {
+    grid-column: 1 / 11;
+  }
+}
+.prose p,
+.prose li {
+  color: var(--text-sub);
+}
+.prose h2 {
+  margin: 2.6em 0 0.8em;
+  font-size: var(--fs-card);
+  letter-spacing: 0.08em;
+}
+.prose h3 {
+  margin: 2em 0 0.6em;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose ul,
+.prose ol {
+  margin: 0 0 1.2em;
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.prose blockquote {
+  margin: 0 0 1.2em;
+  padding-left: 1.2em;
+  border-left: 1px solid var(--muted);
+}
+.prose img {
+  margin-block: 2em;
+}
+.prose hr {
+  margin-block: 2.6em;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- リンク ---------- */
+
+.text-link {
+  display: inline-flex;
+  justify-self: start; /* グリッドの中でも、文字の幅だけに下線を引く */
+  width: fit-content;
+  align-items: center;
+  gap: 0.6em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--muted);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.text-link:hover {
+  border-color: var(--text);
+}
+.text-link .arrow {
+  transition: transform 0.25s var(--ease);
+}
+.text-link:hover .arrow {
+  transform: translateX(5px);
+}
+
+/* ---------- 写真 ---------- */
+
+/* 加藤本人が写る写真・作業の写真：白黒にして沈める */
+.self-photo {
+  filter: grayscale(1) contrast(1.08) brightness(0.78);
+}
+
+/* ---------- 作例カード（Works 一覧用） ---------- */
+
+.work-grid {
+  row-gap: var(--block-gap);
+}
+.work-card {
+  grid-column: span 4;
+}
+@media (max-width: 1023px) {
+  .work-card {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 760px) {
+  .work-grid {
+    row-gap: 48px;
+  }
+}
+.work-card a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+.work-card .thumb {
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: var(--surface);
+}
+.work-card .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.work-card a:hover .thumb img {
+  transform: scale(1.035);
+}
+.work-card .caption {
+  display: block;
+}
+.work-card .cat {
+  margin-top: 16px;
+}
+.work-card .name {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-card);
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s;
+}
+.work-card a:hover .name {
+  text-decoration-color: currentColor;
+}
+.work-card .industry {
+  margin-top: 4px;
+}
+
+/* ---------- 動き ----------
+   スクロールで下から現れる。対応ブラウザだけで動き、止まった状態は常に見えている */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0.001;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  .load > * {
+    animation: load 0.9s var(--ease) both;
+  }
+  .load > *:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .load > *:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .load > *:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  @keyframes load {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

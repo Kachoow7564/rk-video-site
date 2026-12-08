@@ -1,0 +1,163 @@
+// 作例の一覧。並び順は Works 一覧の表示順。
+// industry が空のものは事実確認待ち。
+// summary は「目的・担当・尺」の3行。confirmed: true は加藤さんの事実確認済み（2026-12-05）。尺が空のものは表示しない。
+export type Video =
+  | { provider: 'youtube'; id: string }
+  | { provider: 'adobe'; id: string }; // Adobe Portfolio に置いた動画。Adobe側のサイトと動画を消すと再生できなくなる
+
+export type Still = { n: number; w: number; h: number };
+
+export type Work = {
+  slug: string;
+  category: string;
+  client: string;
+  industry: string;
+  oldPath: string; // 現サイト（Adobe Portfolio）のURL。転送用ページに使う
+  thumb?: string; // public/images/works/ の画像名（拡張子・幅なし）
+  featured?: boolean; // Home に出すもの
+  video?: Video;
+  summary?: { purpose: string; role: string; length: string; confirmed: boolean };
+  stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
+};
+
+// 動画から切り出した場面写真。上下の黒帯を切ってあるので、作例ごとに縦横比が違う。
+// h はその作例で揃える高さ（1600px 幅のとき）。表示はこの比率で切りそろえる。
+const wide = (count: number, h = 900): Still[] => Array.from({ length: count }, (_, i) => ({ n: i + 1, w: 1600, h }));
+
+export const WORKS: Work[] = [
+  {
+    slug: 'hitotoshite',
+    category: '企業紹介・採用',
+    client: '株式会社ひととして',
+    industry: '飲食・農業・福祉',
+    oldPath: '/16989de0484b63',
+    thumb: 'hitotoshite',
+    featured: true,
+    video: { provider: 'adobe', id: 'MUwTdezWRqx' },
+    summary: {
+      purpose: '千葉・成田で羊の牧場をつくる取り組みを、事業紹介として伝える',
+      role: '代表インタビューと牧場の撮影、構成、編集',
+      length: '約1分',
+      confirmed: true,
+    },
+    stills: wide(5, 690),
+  },
+  {
+    slug: 'sharevalue',
+    category: 'プロモーション・サービス紹介',
+    client: 'シェアバリュー',
+    industry: '不動産',
+    oldPath: '/16983e09d361bb',
+    thumb: 'sharevalue',
+    featured: true,
+    video: { provider: 'adobe', id: 'CIWAoaKaYFp' },
+    summary: {
+      purpose: '不動産売却のサービスを、比較検討中のお客様に説明する（営業の説明、LP、LINE配信で使用）',
+      role: '撮影、編集、台本への助言、出演者の手配',
+      length: '約5分30秒',
+      confirmed: true,
+    },
+    stills: wide(4),
+  },
+  {
+    slug: 'conference-2025-op',
+    category: 'イベントOP',
+    client: '起業家カンファレンス2025',
+    industry: '',
+    oldPath: '/op2025',
+    thumb: 'conference-2025-op',
+    video: { provider: 'adobe', id: '2iFKeDfJJzT' },
+    summary: {
+      purpose: '登壇する起業家を紹介し、会場の幕開けをつくるオープニング映像',
+      role: '撮影、編集',
+      length: '約1分',
+      confirmed: true,
+    },
+    stills: wide(5, 690),
+  },
+  {
+    slug: 'matsushita-megumi',
+    category: '対談・インタビュー',
+    client: '松下めぐみの無意識革命',
+    industry: '',
+    oldPath: '/1698e7020bedb2',
+    thumb: 'matsushita-megumi',
+    video: { provider: 'youtube', id: 'Kv4iQea2Uw0' },
+    summary: {
+      purpose: 'YouTubeチャンネルの対談回',
+      role: '撮影',
+      length: '',
+      confirmed: true,
+    },
+    stills: wide(4),
+  },
+  {
+    slug: 'the-shift-ed',
+    category: 'イベントED',
+    client: '起業家カンファレンス-THE SHIFT',
+    industry: '',
+    oldPath: '/ed-the-shift',
+    thumb: 'the-shift-ed',
+    video: { provider: 'adobe', id: 'Mjn7zLIyBq6' },
+    summary: {
+      purpose: '当日の登壇と会場の様子を、閉会時に上映するエンディング映像',
+      role: '当日の撮影、編集、上映',
+      length: '約1分20秒',
+      confirmed: true,
+    },
+    stills: wide(5, 685),
+  },
+  {
+    slug: 'wevima',
+    category: '事業紹介',
+    client: '株式会社WEVIMA',
+    industry: 'YouTube運用代行',
+    oldPath: '/vpwevima',
+    thumb: 'wevima',
+    featured: true,
+    video: { provider: 'adobe', id: '3axCbUvnYZL' },
+    summary: {
+      purpose: 'YouTube運用代行サービスと、その背景にある広告業界での経験を伝える',
+      role: '撮影、編集',
+      length: '約1分',
+      confirmed: true,
+    },
+    stills: wide(4, 780),
+  },
+  {
+    slug: 'shinigami-to-ningen',
+    category: '劇場撮影',
+    client: '死神と人間',
+    industry: '舞台',
+    oldPath: '/169841f8c92571',
+    thumb: 'shinigami-to-ningen',
+    video: { provider: 'adobe', id: 'J2qC7yShq_3' },
+    summary: {
+      purpose: '観客参加型の舞台公演を紹介する映像',
+      role: '劇場での撮影、編集',
+      length: '約1分40秒',
+      confirmed: true,
+    },
+    stills: wide(4, 700),
+  },
+  {
+    slug: 'portrait',
+    category: 'Photo',
+    client: 'Portrait',
+    industry: '',
+    oldPath: '/portrait',
+    thumb: 'portrait',
+    stills: [
+      { n: 1, w: 1600, h: 2400 },
+      { n: 2, w: 1600, h: 2400 },
+      { n: 3, w: 1600, h: 2400 },
+      { n: 4, w: 1600, h: 1067 },
+      { n: 5, w: 1600, h: 1067 },
+      { n: 6, w: 1600, h: 1067 },
+      { n: 7, w: 1600, h: 1067 },
+      { n: 8, w: 1600, h: 1067 },
+    ],
+  },
+];
+
+export const workLabel = (w: Work) => `${w.category}｜${w.client}`;

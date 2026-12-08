@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { WORKS } from '../../data/works';
+---
+
+<Base title="Works" description="RK.Videographer（加藤良輔）の制作実績です。企業紹介・採用、サービス紹介、イベント映像、対談・インタビュー、写真撮影。">
+  <div class="container page">
+    <header class="head load">
+      <span class="label">Works</span>
+      <h1 class="display page-title">制作実績</h1>
+      <p>それぞれのページに、制作の目的と、私が担当した範囲を記しています。</p>
+    </header>
+    <ul class="work-grid grid12">
+      {WORKS.map((work) => <WorkCard work={work} />)}
+    </ul>
+  </div>
+
+  <ContactCta lead="まずはお気軽にお問い合わせください。" />
+</Base>
+
+<style>
+  .head {
+    margin-bottom: var(--block-gap);
+  }
+  .head h1 {
+    margin-bottom: var(--head-gap);
+  }
+  .head p {
+    max-width: var(--measure);
+    color: var(--text-sub);
+  }
+</style>

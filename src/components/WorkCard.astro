@@ -1,0 +1,35 @@
+---
+// Works 一覧用のカード。作例の画像は色も明るさも変えない
+import type { Work } from '../data/works';
+import { url } from '../lib/url';
+import Phrased from './Phrased.astro';
+
+interface Props {
+  work: Work;
+}
+const { work } = Astro.props;
+---
+
+<li class="work-card rise">
+  <a href={url(`/works/${work.slug}/`)}>
+    <div class="thumb">
+      {
+        work.thumb && (
+          <img
+            src={url(`/images/works/${work.thumb}-640.jpg`)}
+            srcset={`${url(`/images/works/${work.thumb}-640.jpg`)} 640w, ${url(`/images/works/${work.thumb}-1200.jpg`)} 1200w`}
+            sizes="(max-width: 760px) 100vw, 400px"
+            alt=""
+            width="640"
+            height="320"
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+    </div>
+    <span class="cat caption">{work.category}</span>
+    <span class="name display"><Phrased text={work.client} /></span>
+    {work.industry && <span class="industry caption dim">{work.industry}</span>}
+  </a>
+</li>

@@ -1,0 +1,54 @@
+# main ブランチに変更が入るたびに、サイトを作り直して GitHub Pages に公開する。
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # 仮公開中は検索エンジンに登録させない。ドメインを切り替えたら 'false' にする
+  NOINDEX: 'true'
+  # お問い合わせフォームの送り先（Google Apps Script の /exec のURL）。空のあいだはメールアドレスを案内する
+  CONTACT_ENDPOINT: ''
+  # Google アナリティクスの測定ID（G-XXXXXXXXXX）。空のあいだ、または NOINDEX が 'true' のあいだは計測しない
+  GA_ID: ''
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      # 仮公開（ユーザー名.github.io/リポジトリ名/）ではサブフォルダ、独自ドメインでは / になる
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

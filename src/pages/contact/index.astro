@@ -1,0 +1,224 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../data/site';
+import { url } from '../../lib/url';
+
+const endpoint = SITE.contactEndpoint;
+---
+
+<Base title="Contact" description="映像制作・撮影のご相談、お見積もりのご依頼はこちらから。企画や構成が決まっていない段階からのご相談も承っております。">
+  <div class="container page contact-page grid12">
+    <section class="intro load" aria-labelledby="contact-title">
+      <span class="label">Contact</span>
+      <h1 id="contact-title" class="display page-title">お問い合わせ</h1>
+      <p>企画や構成が決まっていない段階からのご相談や、撮影のみ（動画・写真）のご依頼も承っております。「まずは話を聞きたい」「過去の事例を知りたい」など、目的に合わせてご記入ください。</p>
+      <p>具体的なイメージがある場合は、ご相談の種類（動画制作、セミナー収録、写真撮影など）と、いまの状況（情報収集の段階、お急ぎ、など）を添えていただくと、話が早く進みます。</p>
+      <p class="mail">メールでも承っております。<br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    </section>
+
+    {
+      endpoint ? (
+        <form class="form load" id="contact-form" action={endpoint} method="post" novalidate>
+          <div class="field">
+            <label for="f-name">お名前<span class="req">必須</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" placeholder="例：山田 太郎" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="f-company">貴社名・屋号</label>
+            <input id="f-company" name="company" type="text" autocomplete="organization" placeholder="例：株式会社〇〇（個人の場合は屋号）" maxlength="200" />
+          </div>
+          <div class="field">
+            <label for="f-email">メールアドレス<span class="req">必須</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="例：taro.yamada@company.co.jp" required maxlength="200" />
+          </div>
+          <div class="field">
+            <label for="f-subject">ご用件<span class="req">必須</span></label>
+            <input id="f-subject" name="subject" type="text" placeholder="例：商品紹介動画の見積もり／Zoomでの相談希望" required maxlength="200" />
+          </div>
+          <div class="field">
+            <label for="f-message">お問い合わせ内容<span class="req">必須</span></label>
+            <textarea id="f-message" name="message" rows="8" placeholder="ご質問やご相談など、ご自由にお書きください。" required maxlength="5000" />
+          </div>
+          {/* 迷惑送信よけ。人には見えない欄で、入力があれば送らない */}
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <p class="consent">
+            送信いただいた内容は、お問い合わせへの対応にのみ使用します。詳しくは<a href={url('/privacy/')}>個人情報の取り扱い</a>をご覧ください。
+          </p>
+          <button type="submit">送信する</button>
+          <p class="status" role="status" aria-live="polite" />
+        </form>
+      ) : null
+    }
+  </div>
+</Base>
+
+{
+  endpoint && (
+    <script is:inline define:vars={{ email: SITE.email }}>
+      const form = document.getElementById('contact-form');
+      const status = form.querySelector('.status');
+      const button = form.querySelector('button');
+      const show = (msg, kind) => {
+        status.innerHTML = msg;
+        status.dataset.kind = kind;
+      };
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        const data = Object.fromEntries(new FormData(form));
+        data.page = location.href;
+        button.disabled = true;
+        show('送信しています…', 'wait');
+        try {
+          // text/plain で送ると、Apps Script 側で事前確認（CORS）が要らない
+          const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'failed');
+          form.reset();
+          button.disabled = false;
+          show('送信しました。内容を確認のうえ、原則24時間以内にご返信いたします。', 'ok');
+        } catch (e) {
+          button.disabled = false;
+          show(`送信できませんでした。お手数ですが、<a href="mailto:${email}">${email}</a> 宛てにメールでお送りください。`, 'error');
+        }
+      });
+    </script>
+  )
+}
+
+<style>
+  /* 案内文は5列、フォームは7列目から。あいだに1列あける */
+  .contact-page {
+    align-items: start;
+    row-gap: var(--block-gap);
+  }
+  .intro {
+    grid-column: 1 / 6;
+  }
+  .form {
+    grid-column: 7 / 13;
+  }
+  .contact-page:not(:has(form)) .intro {
+    grid-column: 1 / 8;
+  }
+  .intro h1 {
+    margin-bottom: var(--head-gap);
+  }
+  .intro p {
+    max-width: var(--measure);
+    color: var(--text-sub);
+  }
+  .mail {
+    margin-top: var(--head-gap);
+    padding-top: var(--label-gap);
+    border-top: 1px solid var(--line);
+  }
+
+  .field {
+    margin-bottom: 28px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .req {
+    padding: 1px 6px;
+    border: 1px solid var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
+    color: var(--text-sub);
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px; /* iPhone で入力時に拡大されないように */
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    transition: border-color 0.2s;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+  }
+  input:focus,
+  textarea:focus {
+    border-color: var(--text);
+    outline: none;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 12em;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .consent {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 220px;
+    margin-top: 8px;
+    padding: 16px 32px;
+    border: 1px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+  }
+  button:hover:not(:disabled) {
+    background: var(--text);
+    color: var(--bg);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+  .status {
+    min-height: 1.5em;
+    margin-top: 20px;
+    font-size: var(--fs-md);
+  }
+  .status[data-kind='ok'],
+  .status[data-kind='error'] {
+    padding-left: 14px;
+    border-left: 2px solid var(--text);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    button {
+      width: 100%;
+    }
+  }
+</style>

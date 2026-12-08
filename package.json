@@ -1,0 +1,18 @@
+{
+  "name": "rk-video-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/subset-font.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "7.4.12"
+  },
+  "devDependencies": {
+    "budoux": "0.10.4",
+    "node-html-parser": "^7.1.0",
+    "subset-font": "^2.9.0"
+  }
+}

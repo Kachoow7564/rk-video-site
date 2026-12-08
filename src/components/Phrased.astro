@@ -1,0 +1,12 @@
+---
+// 文節の切れ目に <wbr> を入れて出力する。見出し（.display）の中で使う
+import { phrases } from '../lib/phrase';
+
+interface Props {
+  text: string;
+}
+// 文節の中の空白（THE SHIFT など）では折り返さない
+const parts = phrases(Astro.props.text).map((p) => p.replace(/ /g, '\u00a0'));
+---
+
+{parts.map((p, i) => (i > 0 ? <Fragment><wbr />{p}</Fragment> : p))}

@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Phrased from '../../components/Phrased.astro';
+import { url } from '../../lib/url';
+
+const services = [
+  '構成・台本設計',
+  '動画編集・ディレクション',
+  'セミナー・eラーニングの撮影・編集',
+  'サービス紹介・プロモーション動画',
+  '企業紹介・採用向け動画',
+  '写真撮影・イベント撮影・ライブ配信',
+];
+---
+
+<Base title="About" description="撮影や編集の前に、まず事業のことをうかがいます。RK.Videographer（加藤良輔）の進め方と経歴、お受けしている仕事です。">
+  <div class="container page about">
+    <section class="pair grid12" aria-labelledby="approach">
+      <div class="body load">
+        <span class="label">Approach</span>
+        <h1 id="approach" class="display"><Phrased text="撮影や|編集の|前に、" /><br /><Phrased text="まず|事業のことを|うかがいます。" /></h1>
+        <p>何を伝えたいのか、誰に届けたいのか。ゴールを起点に、設計から一緒に考えます。</p>
+        <p>映像は事実に基づいて作ります。実際の価値をそのまま伝えることが、見る人に届く近道だと考えているからです。</p>
+        <p>表現が正確で、誤解なく受け取られるか、法令や社会規範に照らして確認します。</p>
+        <p>気になる点はこちらからお伝えし、安心して公開できる形に整えます。</p>
+      </div>
+      <figure class="photo">
+        <picture>
+          <source
+            media="(max-width: 760px)"
+            srcset={`${url('/images/home-portrait-wide-800.jpg')} 800w, ${url('/images/home-portrait-wide-1400.jpg')} 1400w`}
+            sizes="100vw"
+          />
+          <img
+            class="self-photo"
+            src={url('/images/home-portrait-tall-640.jpg')}
+            srcset={`${url('/images/home-portrait-tall-640.jpg')} 640w, ${url('/images/home-portrait-tall-1280.jpg')} 1280w`}
+            sizes="(max-width: 1440px) 42vw, 610px"
+            alt="カメラを持つ加藤良輔"
+            width="640"
+            height="800"
+            fetchpriority="high"
+          />
+        </picture>
+      </figure>
+    </section>
+
+    <section class="pair reverse grid12 rise" aria-labelledby="background">
+      <figure class="photo">
+        <img
+          class="self-photo"
+          src={url('/images/about-desk-800.jpg')}
+          srcset={`${url('/images/about-desk-800.jpg')} 800w, ${url('/images/about-desk-1400.jpg')} 1400w`}
+          sizes="(max-width: 760px) 100vw, 1140px"
+          alt="ペンを持って資料を確認する手元"
+          width="800"
+          height="533"
+          loading="lazy"
+        />
+      </figure>
+      <div class="body">
+        <span class="label">Background</span>
+        <h2 id="background" class="name">
+          <span class="display">加藤良輔</span><small class="caption dim">かとう りょうすけ</small>
+        </h2>
+        <p>映像制作に携わって約3年、横浜で個人事業主として活動しています。</p>
+        <p>その前は企業で営業や販売に長く携わり、お客様の要望や悩みに向き合ってきました。仕様や価格をそのまま並べても伝わらない。納得を引き出す工夫を続けてきました。</p>
+        <p>撮影より先に事業のことをうかがうのは、この経験によるものです。商品やサービスが、どのような背景から、誰に届けるために生まれたのか。</p>
+        <p>事業を理解することが、伝わる映像の出発点になると考えています。</p>
+      </div>
+    </section>
+
+    <section class="services rise" aria-labelledby="services">
+      <span class="label">Services</span>
+      <h2 id="services" class="visually-hidden">お受けしている仕事</h2>
+      <ul>
+        {services.map((s) => <li class="display"><Phrased text={s} /></li>)}
+      </ul>
+    </section>
+  </div>
+
+  <ContactCta lead="まずはお気軽にお問い合わせください。" />
+</Base>
+
+<style>
+  /* 写真はどちらも6列。上の段は右半分、下の段は左半分に置き、中央の列間で向かい合わせる */
+  .pair {
+    align-items: start;
+    row-gap: var(--head-gap);
+  }
+  .pair .body {
+    grid-column: 1 / 7;
+  }
+  .pair .photo {
+    grid-column: 7 / 13;
+  }
+  .pair.reverse {
+    margin-top: var(--section-gap);
+  }
+  .pair.reverse .photo {
+    grid-column: 1 / 7;
+  }
+  .pair.reverse .body {
+    grid-column: 8 / 13; /* 写真との間に1列あける */
+  }
+  .photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .body p {
+    max-width: var(--measure);
+    color: var(--text-sub);
+  }
+  .body h1 {
+    margin: var(--label-gap) 0 var(--head-gap);
+    font-size: var(--fs-heading);
+    line-height: 1.7;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    margin: var(--label-gap) 0 var(--head-gap);
+    line-height: 1.7;
+  }
+  .name .display {
+    font-size: var(--fs-heading);
+    letter-spacing: 0.12em;
+  }
+  .name small {
+    font-weight: 400;
+  }
+
+  .services {
+    margin-top: var(--section-gap);
+  }
+  .services ul {
+    margin-top: var(--label-gap);
+    border-top: 1px solid var(--line);
+  }
+  .services li {
+    padding-block: clamp(16px, 2.2vw, 26px);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-name);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1023px) {
+    .pair.reverse .body {
+      grid-column: 7 / 13;
+    }
+  }
+  @media (max-width: 760px) {
+    .photo img {
+      aspect-ratio: 16 / 10;
+    }
+    /* スマホではどちらの組も「文章 → 写真」の順にする（写真が2枚続かないように） */
+    .pair.reverse .photo {
+      order: 2;
+    }
+  }
+</style>

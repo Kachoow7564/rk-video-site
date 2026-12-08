@@ -1,0 +1,169 @@
+---
+// ブログの一覧（/blog/）と各記事（/blog/<ファイル名>/）。
+// 公開中の記事が1本もないあいだは、どちらのページも作らない。
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Phrased from '../../components/Phrased.astro';
+import BackLink from '../../components/BackLink.astro';
+import NextLink from '../../components/NextLink.astro';
+import { posts, fmtDate, isoDate, plain } from '../../lib/blog';
+import { SITE } from '../../data/site';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const list = await posts();
+  if (list.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { list } },
+    ...list.map((post, i) => ({ params: { slug: post.id }, props: { list, post, next: list[i + 1] } })),
+  ];
+}
+
+const { list, post, next } = Astro.props;
+const { Content } = post ? await render(post) : { Content: null };
+
+const jsonLd = post && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: plain(post.data.title),
+  description: post.data.description,
+  datePublished: isoDate(post.data.date),
+  dateModified: isoDate(post.data.updated ?? post.data.date),
+  author: { '@type': 'Person', name: SITE.owner, url: 'https://rk-video.com/about/' },
+  publisher: { '@type': 'Organization', name: SITE.name, url: 'https://rk-video.com/' },
+  mainEntityOfPage: `https://rk-video.com/blog/${post.id}/`,
+};
+---
+
+{
+  post ? (
+    <Base title={plain(post.data.title)} description={post.data.description} jsonLd={jsonLd}>
+      <article class="container page">
+        <header class="head load">
+          <BackLink href="/blog/" label="Blog" />
+          <h1 class="display page-title">
+            <Phrased text={post.data.title} />
+          </h1>
+          <p class="meta caption">
+            <time datetime={isoDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+            {post.data.updated && <span>更新 {fmtDate(post.data.updated)}</span>}
+          </p>
+        </header>
+
+        <div class="grid12">
+          <div class="text-col prose">
+            <Content />
+          </div>
+        </div>
+
+        {next && <NextLink href={`/blog/${next.id}/`} text={next.data.title} ariaLabel="次の記事" />}
+      </article>
+
+      <ContactCta lead="まずはお気軽にお問い合わせください。" />
+    </Base>
+  ) : (
+    <Base title="ブログ" description="映像制作の進め方や、撮影・編集の現場で考えたことを記しています。">
+      <section class="container page">
+        <span class="label load">Blog</span>
+        <h1 class="display page-title load">ブログ</h1>
+
+        <ul class="posts">
+          {list.map((p) => (
+            <li class="rise">
+              <a class="grid12" href={url(`/blog/${p.id}/`)}>
+                <time class="caption dim" datetime={isoDate(p.data.date)}>
+                  {fmtDate(p.data.date)}
+                </time>
+                <span class="body">
+                  <span class="name display">
+                    <Phrased text={p.data.title} />
+                  </span>
+                  <span class="desc">{p.data.description}</span>
+                </span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ContactCta lead="まずはお気軽にお問い合わせください。" />
+    </Base>
+  )
+}
+
+<style>
+  .head {
+    margin-bottom: var(--block-gap);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 1.6em;
+    margin: 18px 0 0;
+  }
+
+  /* 一覧：日付は2列、題名と説明は3〜10列、矢印は右端 */
+  .posts {
+    margin-top: var(--block-gap);
+    border-top: 1px solid var(--line);
+  }
+  .posts a {
+    align-items: baseline;
+    padding-block: 28px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .posts time {
+    grid-column: 1 / 3;
+  }
+  .posts .body {
+    grid-column: 3 / 11;
+  }
+  .posts .name {
+    display: block;
+    font-size: var(--fs-name);
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.3s;
+  }
+  .posts .desc {
+    display: block;
+    margin-top: 10px;
+    font-size: var(--fs-md);
+    line-height: 1.9;
+    color: var(--text-sub);
+  }
+  .posts .arrow {
+    grid-column: 12;
+    justify-self: end;
+    font-size: var(--fs-name);
+    line-height: 1.5;
+    transition: transform 0.35s var(--ease);
+  }
+  .posts a:hover .name {
+    text-decoration-color: currentColor;
+  }
+  .posts a:hover .arrow {
+    transform: translateX(10px);
+  }
+  @media (max-width: 760px) {
+    .posts a {
+      row-gap: 8px;
+    }
+    /* スマホでは矢印を出さないので、題名に下線を引いてリンクと分かるようにする */
+    .posts .arrow {
+      display: none;
+    }
+    .posts .name {
+      text-decoration-color: var(--muted);
+    }
+  }
+</style>

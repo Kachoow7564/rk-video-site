@@ -1,0 +1,30 @@
+---
+// 「← WORKS」のような、一覧へ戻るリンク。ほかのページの英字ラベルと同じ位置・同じ大きさに置く
+import { url } from '../lib/url';
+
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="back" href={url(href)}><span aria-hidden="true">← </span>{label}</a>
+
+<style>
+  .back {
+    display: block;
+    width: fit-content;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.5em;
+  }
+</style>
