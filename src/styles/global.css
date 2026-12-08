@@ -393,25 +393,21 @@ main:has(> .contact) {
 }
 
 /* ---------- 動き ----------
-   スクロールで下から現れる。対応ブラウザだけで動き、止まった状態は常に見えている */
+   .rise：画面に入ったときに下から現れる。.load：ページを開いたときに現れる。
+   .rise は Base.astro のスクリプトが html に .js を付けたときだけ隠す。
+   スクリプトが動かない環境と、動きを減らす設定の環境では、最初から見えている */
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .rise {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-    @keyframes rise {
-      from {
-        opacity: 0.001;
-        transform: translateY(28px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
+  .js .rise {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s var(--ease),
+      transform 0.9s var(--ease);
+  }
+  .js .rise.in {
+    opacity: 1;
+    transform: none;
   }
 
   .load > * {

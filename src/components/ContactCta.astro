@@ -155,22 +155,14 @@ const { lead, photo = true } = Astro.props;
       aspect-ratio: 4 / 3;
     }
   }
-  /* 写真は、わずかに拡大した状態から等倍へ落ち着く（スクロールに連動。対応していない環境では動かない） */
+  /* 写真は、わずかに拡大した状態から等倍へ落ち着く（帯が画面に入ったとき。.js と .in は Base.astro のスクリプトが付ける） */
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .photo img {
-        animation: settle linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
-      @keyframes settle {
-        from {
-          transform: scale(1.06);
-        }
-        to {
-          transform: scale(1);
-        }
-      }
+    :global(.js) .photo img {
+      transform: scale(1.06);
+      transition: transform 1.8s var(--ease);
+    }
+    :global(.js) .photo.in img {
+      transform: none;
     }
   }
 </style>

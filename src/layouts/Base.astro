@@ -63,6 +63,38 @@ const fontFace = `@font-face{font-family:'RK Display';src:url('${fontUrl}') form
         </Fragment>
       )
     }
+    <!-- .rise を画面に入ったときに現す。動かせる環境でだけ html に .js を付ける（付かなければ最初から見えている） -->
+    <script is:inline>
+      (function () {
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var root = document.documentElement;
+        root.classList.add('js');
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -12% 0px' }
+        );
+        function start() {
+          document.querySelectorAll('.rise').forEach(function (el) {
+            io.observe(el);
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+        // 念のため：何かの理由で現れないままにならないよう、3秒後に画面内のものは必ず見せる
+        setTimeout(function () {
+          document.querySelectorAll('.rise:not(.in)').forEach(function (el) {
+            if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+          });
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>

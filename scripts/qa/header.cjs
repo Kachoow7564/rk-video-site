@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
-for(const vw of [1440,1024,768,390,360,320]){const p=await (await b.newContext({viewport:{width:vw,height:800}})).newPage();await p.goto('http://localhost:4321/about/',{waitUntil:'networkidle'});
+for(const vw of [1440,1024,768,390,360,320]){const p=await (await b.newContext({reducedMotion:'reduce',viewport:{width:vw,height:800}})).newPage();await p.goto('http://localhost:4321/about/',{waitUntil:'networkidle'});
 const r=await p.evaluate(()=>{const hc=document.querySelector('.site-header .container');const cs=getComputedStyle(hc);const L=hc.getBoundingClientRect().left+parseFloat(cs.paddingLeft),R=hc.getBoundingClientRect().right-parseFloat(cs.paddingRight);
 const q=s=>document.querySelector(s).getBoundingClientRect();const rect=document.querySelector('.icons a:last-child svg rect').getBoundingClientRect();
 const navs=[...document.querySelectorAll('.nav ul a')].map(a=>a.getBoundingClientRect());const ic=[...document.querySelectorAll('.icons a')].map(a=>a.getBoundingClientRect());

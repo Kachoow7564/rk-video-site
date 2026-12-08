@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const pages=[['home','/'],['about','/about/'],['works','/works/'],['w-hito','/works/hitotoshite/'],['w-share','/works/sharevalue/'],['w-op','/works/conference-2025-op/'],['w-matsu','/works/matsushita-megumi/'],['w-ed','/works/the-shift-ed/'],['w-wevima','/works/wevima/'],['w-shini','/works/shinigami-to-ningen/'],['w-photo','/works/portrait/'],['contact','/contact/'],['privacy','/privacy/'],['e404','/404.html']];
 (async()=>{const b=await chromium.launch();
 for(const vw of (process.argv[2]||'1920,1440,1280,1024,768,390,360,320').split(',').map(Number)){
- const ctx=await b.newContext({viewport:{width:vw,height:900}});const p=await ctx.newPage();
+ const ctx=await b.newContext({reducedMotion:'reduce',viewport:{width:vw,height:900}});const p=await ctx.newPage();
  const bad=[];p.on('console',m=>{if(m.type()==='error')bad.push('console:'+m.text().slice(0,80))});p.on('requestfailed',r=>bad.push('failed:'+r.url().slice(-60)));p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+':'+r.url().slice(-60))});
  console.log(`\n===== ${vw}px`);
  for(const [n,u] of pages){
