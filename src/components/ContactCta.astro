@@ -122,6 +122,13 @@ const { lead, photo = true } = Astro.props;
     object-fit: cover;
     /* ページの終わりで主張しすぎないよう、ほかの本人写真（0.78）より暗くする */
     filter: grayscale(1) contrast(1.08) brightness(0.6);
+    transition: filter 0.6s var(--ease);
+  }
+  /* カーソルを載せたとき、少しだけ色と明るさを戻す（Home の About の写真と同じ動き） */
+  @media (hover: hover) {
+    .photo a:hover img {
+      filter: grayscale(0.55) contrast(1.08) brightness(0.74);
+    }
   }
   /* 文字を読めるように、下に向かって暗くする */
   .photo a::after {
@@ -159,7 +166,7 @@ const { lead, photo = true } = Astro.props;
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .photo img {
       transform: scale(1.06);
-      transition: transform 1.8s var(--ease);
+      transition: transform 1.8s var(--ease), filter 0.6s var(--ease);
     }
     :global(.js) .photo.in img {
       transform: none;

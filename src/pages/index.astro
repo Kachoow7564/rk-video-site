@@ -32,11 +32,11 @@ const jsonLd = {
     <h1 id="philosophy" class="display"><Phrased text="事業を|理解する|ことから、" /><br /><Phrased text="映像は|始まる。" /></h1>
     <div class="intro">
       <p>事業者様向けの映像制作を行っております。横浜を拠点に、全国各地ご対応いたします。</p>
-      <a class="text-link" href={url('/about/')}>About<span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <figure class="wide">
+  {/* 写真全体が About への入口。左下に文字を重ねる（Contact の帯と同じ作り） */}
+  <a class="wide" href={url('/about/')}>
     {
       HERO_VIDEO ? (
         <video
@@ -62,7 +62,13 @@ const jsonLd = {
         />
       )
     }
-  </figure>
+    <span class="over">
+      <span class="container over-row">
+        <span class="word display">About</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </span>
+    </span>
+  </a>
 
   <section class="container works" aria-labelledby="selected-works">
     <div class="works-head rise">
@@ -132,10 +138,6 @@ const jsonLd = {
     line-height: 1.42;
   }
   .intro {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 24px 48px;
     margin-top: var(--head-gap);
     padding-top: var(--label-gap);
     border-top: 1px solid var(--line);
@@ -147,15 +149,70 @@ const jsonLd = {
   }
 
   .wide {
+    position: relative;
+    display: block;
     overflow: hidden;
     background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
   }
   .wide img,
   .wide video {
+    display: block;
     width: 100%;
     aspect-ratio: 21 / 9;
     object-fit: cover;
     object-position: 50% 62%;
+    transition: filter 0.6s var(--ease);
+  }
+  /* 文字を読めるように、下に向かって暗くする */
+  .wide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(27 30 31 / 0.8) 0%, rgb(27 30 31 / 0.4) 26%, rgb(27 30 31 / 0) 58%);
+    pointer-events: none;
+  }
+  .over {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 clamp(16px, 3vw, 40px);
+  }
+  .over-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .word {
+    font-size: clamp(2.2rem, 6.4vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color 0.3s;
+  }
+  .over .arrow {
+    padding-bottom: 0.12em;
+    font-size: clamp(1.5rem, 3.6vw, 3rem);
+    line-height: 1;
+    transition: transform 0.35s var(--ease);
+  }
+  .wide:hover .word,
+  .wide:focus-visible .word {
+    text-decoration-color: currentColor;
+  }
+  .wide:hover .arrow,
+  .wide:focus-visible .arrow {
+    transform: translateX(12px);
+  }
+  /* カーソルを載せたとき、白黒の写真に少しだけ色と明るさを戻す（触って操作する端末では起きない） */
+  @media (hover: hover) {
+    .wide:hover img {
+      filter: grayscale(0.55) contrast(1.08) brightness(0.9);
+    }
   }
 
   .works {
@@ -237,13 +294,10 @@ const jsonLd = {
   }
 
   @media (max-width: 760px) {
-    .intro {
-      grid-template-columns: 1fr;
-    }
     .wide img,
     .wide video {
       aspect-ratio: 4 / 3;
-      object-position: 38% 50%;
+      object-position: 28% 50%;
     }
     .row {
       row-gap: 20px;
