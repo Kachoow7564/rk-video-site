@@ -19,7 +19,7 @@ env:
   # 仮公開中は検索エンジンに登録させない。ドメインを切り替えたら 'false' にする
   NOINDEX: 'true'
   # お問い合わせフォームの送り先（Google Apps Script の /exec のURL）。空のあいだはメールアドレスを案内する
-  CONTACT_ENDPOINT: ''
+  CONTACT_ENDPOINT: 'https://script.google.com/macros/s/AKfycbymeRbGsIXmQVFfnyRPDuW4UN3LzrNX1QEEd633hi6zwlotqnZxLdNvTtgK5_NorUU/exec'
   # Google アナリティクスの測定ID（G-XXXXXXXXXX）。空のあいだ、または NOINDEX が 'true' のあいだは計測しない
   GA_ID: ''
 
