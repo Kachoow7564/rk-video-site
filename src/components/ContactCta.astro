@@ -1,7 +1,8 @@
 ---
-// Contact への誘導。横幅いっぱいの大きな1行。
+// Contact への誘導。
+// 写真あり（既定）：後ろ姿の写真の左下に Contact の文字を重ねる。写真全体が押せる。
+// photo={false}：写真なしの大きな1行（実績の各ページ用。作品のあとに本人の写真を出さない）。上に罫線を引く。
 // lead を渡すと前文つき（読み終えた後のページ用）、省略すると前文なし（Home 用）
-// photo={false} で写真なし（実績の各ページ用。作品のあとに本人の写真を出さない）。そのときは上に罫線を引く
 import { url } from '../lib/url';
 
 interface Props {
@@ -11,10 +12,11 @@ interface Props {
 const { lead, photo = true } = Astro.props;
 ---
 
-<section class:list={['contact', 'rise', { plain: !photo }]}>
+<section class:list={['contact', 'rise', photo ? 'photo' : 'plain']}>
   <div class="container">
-    {photo && (
-      <figure class="walk">
+    {!photo && lead && <p class="lead">{lead}</p>}
+    <a href={url('/contact/')}>
+      {photo && (
         <picture>
           <source
             media="(max-width: 760px)"
@@ -32,12 +34,14 @@ const { lead, photo = true } = Astro.props;
             loading="lazy"
           />
         </picture>
-      </figure>
-    )}
-    {lead && <p class="lead">{lead}</p>}
-    <a href={url('/contact/')}>
-      <span class="word display">Contact</span>
-      <span class="arrow" aria-hidden="true">→</span>
+      )}
+      <span class="row">
+        <span class="text">
+          {photo && lead && <span class="lead">{lead}</span>}
+          <span class="word display">Contact</span>
+        </span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </span>
     </a>
   </div>
 </section>
@@ -45,17 +49,73 @@ const { lead, photo = true } = Astro.props;
 <style>
   .contact {
     margin-top: var(--section-gap);
-    /* 上の区切りは写真（本文と同じ幅）、下の線はフッターの罫線 */
   }
+  a {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .lead {
+    display: block;
+    margin: 0;
+    color: var(--text-sub);
+  }
+  .word {
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+    transition: text-decoration-color 0.3s;
+  }
+  .arrow {
+    line-height: 1;
+    transition: transform 0.35s var(--ease);
+  }
+  a:hover .word {
+    text-decoration-color: currentColor;
+  }
+  a:hover .arrow {
+    transform: translateX(12px);
+  }
+
+  /* ---- 写真なし：大きな1行（上の線はここ、下の線はフッターの罫線） ---- */
   .plain {
     border-top: 1px solid var(--line);
   }
-  .walk {
-    margin: 0;
+  .plain .lead {
+    padding-top: var(--head-gap);
+  }
+  .plain .row {
+    padding-block: clamp(28px, 5vw, 60px);
+  }
+  .plain .lead + a .row {
+    padding-top: clamp(8px, 1.5vw, 16px);
+  }
+  .plain .word {
+    font-size: clamp(2.4rem, 9vw, 7rem);
+  }
+  .plain .arrow {
+    font-size: clamp(1.6rem, 5vw, 4rem);
+  }
+
+  /* ---- 写真あり：写真（本文と同じ幅）の左下に文字を重ねる ---- */
+  .photo {
+    padding-bottom: var(--head-gap); /* フッターの罫線との間 */
+  }
+  .photo a {
+    position: relative;
     overflow: hidden;
     background: var(--surface);
   }
-  .walk img {
+  .photo img {
     display: block;
     width: 100%;
     aspect-ratio: 21 / 9;
@@ -63,50 +123,54 @@ const { lead, photo = true } = Astro.props;
     /* ページの終わりで主張しすぎないよう、ほかの本人写真（0.78）より暗くする */
     filter: grayscale(1) contrast(1.08) brightness(0.6);
   }
+  /* 文字を読めるように、下に向かって暗くする */
+  .photo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(27 30 31 / 0.88) 0%, rgb(27 30 31 / 0.5) 28%, rgb(27 30 31 / 0) 62%);
+    pointer-events: none;
+  }
+  .photo .row {
+    position: absolute;
+    z-index: 1;
+    inset: auto var(--inset) var(--inset);
+    --inset: clamp(16px, 3vw, 40px);
+    align-items: flex-end;
+  }
+  .photo .lead {
+    margin-bottom: clamp(6px, 1vw, 14px);
+    color: var(--text);
+  }
+  .photo .word {
+    display: block;
+    font-size: clamp(2.2rem, 6.4vw, 5.5rem);
+  }
+  .photo .arrow {
+    font-size: clamp(1.5rem, 3.6vw, 3rem);
+    padding-bottom: 0.12em;
+  }
   @media (max-width: 760px) {
-    .walk img {
+    .photo img {
       aspect-ratio: 4 / 3;
     }
   }
-  .lead {
-    margin: 0;
-    padding-top: var(--head-gap);
-    color: var(--text-sub);
-  }
-  a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding-block: clamp(28px, 5vw, 60px);
-    color: var(--text);
-    text-decoration: none;
-    transition: color 0.3s;
-  }
-  .lead + a {
-    padding-top: clamp(8px, 1.5vw, 16px);
-  }
-  .word {
-    font-size: clamp(2.4rem, 9vw, 7rem);
-    line-height: 1;
-    letter-spacing: 0.02em;
-  }
-  .arrow {
-    font-size: clamp(1.6rem, 5vw, 4rem);
-    line-height: 1;
-    transition: transform 0.35s var(--ease);
-  }
-  .word {
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.12em;
-    transition: text-decoration-color 0.3s;
-  }
-  a:hover .word {
-    text-decoration-color: currentColor;
-  }
-  a:hover .arrow {
-    transform: translateX(12px);
+  /* 写真は、わずかに拡大した状態から等倍へ落ち着く（スクロールに連動。対応していない環境では動かない） */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .photo img {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+      @keyframes settle {
+        from {
+          transform: scale(1.06);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+    }
   }
 </style>

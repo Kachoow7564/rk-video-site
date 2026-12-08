@@ -42,7 +42,8 @@ async function recolor(file, dividerX) {
         .toFile(path.join(out, `images/home-portrait-${kind}-${w}.jpg`));
 
   // 問い合わせ帯の写真（後ろ姿）。PC用 21:9、スマホ用 4:3。どちらも上の看板の文字を外す。
-  const walk = { wide: { left: 0, top: 850, width: 4608, height: 1975 }, narrow: { left: 365, top: 300, width: 3696, height: 2772 } };
+  // スマホ用は人物を右に寄せる（左下に重ねる Contact の文字と重ならないように）。
+  const walk = { wide: { left: 0, top: 850, width: 4608, height: 1975 }, narrow: { left: 0, top: 640, width: 3072, height: 2304 } };
   for (const [kind, widths] of [['wide', [1400, 1920, 2560]], ['narrow', [800, 1200]]])
     for (const w of widths)
       await sharp(path.join(src, 'DSC02021.jpg')).extract(walk[kind]).resize(w).jpeg(jpg)
