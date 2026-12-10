@@ -59,6 +59,8 @@ const endpoint = SITE.contactEndpoint;
   endpoint && (
     <script is:inline define:vars={{ email: SITE.email }}>
       const form = document.getElementById('contact-form');
+      // ページを開いてから送信までの時間。極端に早い送信を、受け口の側で迷惑送信とみなす
+      const loadedAt = Date.now();
       const status = form.querySelector('.status');
       const button = form.querySelector('button');
       const show = (msg, kind) => {
@@ -73,6 +75,7 @@ const endpoint = SITE.contactEndpoint;
         }
         const data = Object.fromEntries(new FormData(form));
         data.page = location.href;
+        data.elapsed = Date.now() - loadedAt;
         button.disabled = true;
         show('送信しています…', 'wait');
         try {
@@ -85,6 +88,10 @@ const endpoint = SITE.contactEndpoint;
           show('送信しました。内容を確認のうえ、原則24時間以内にご返信いたします。', 'ok');
         } catch (e) {
           button.disabled = false;
+          if (e.message === 'too_many') {
+            show('続けて送信されたため、受け付けませんでした。1分ほどおいて、もう一度お試しください。', 'error');
+            return;
+          }
           show(`送信できませんでした。お手数ですが、<a href="mailto:${email}">${email}</a> 宛てにメールでお送りください。`, 'error');
         }
       });
