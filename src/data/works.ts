@@ -38,7 +38,7 @@ export const WORKS: Work[] = [
     short: { provider: 'file', src: 'abcom-short', w: 1080, h: 1920 },
     summary: {
       purpose: '騒がしい現場でも会話できる骨伝導インカム「ABCom」の使用感を、塗装の作業現場で実際に使う様子で伝える',
-      role: '企画、構成、撮影、編集、製品CG（先方の3Dデータを活用）、商品写真の撮影',
+      role: '企画、構成、撮影、編集、製品アニメーション（3Dデータは先方提供）、商品写真の撮影',
       length: '約1分30秒（縦型の短尺版は約30秒）',
       confirmed: true,
     },
