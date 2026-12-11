@@ -18,7 +18,7 @@ export type Work = {
   featured?: boolean; // Home に出すもの
   video?: Video;
   short?: Video; // 縦型の短尺版。本編の下に小さく置く
-  summary?: { purpose: string; role: string; length: string; confirmed: boolean };
+  summary?: { purpose: string; role: string; length: string; credit?: string; confirmed: boolean };
   stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
 };
 
@@ -40,9 +40,10 @@ export const WORKS: Work[] = [
       purpose: '騒がしい現場でも会話できる骨伝導インカム「ABCom」の使用感を、塗装の作業現場で実際に使う様子で伝える',
       role: '企画、構成、撮影、編集、製品アニメーション（3Dデータは先方提供）、商品写真の撮影',
       length: '約1分30秒（縦型の短尺版は約30秒）',
+      credit: '株式会社佐野塗装店', // 掲載は佐野様の許諾済み（2026-10-20 アクティブ・ブレインズ伊勢様のメール）
       confirmed: true,
     },
-    // 1枚目は冒頭の製品CG。塗装店の名前が写る場面（ヘルメット、事務所のカレンダー）は使わない
+    // 1枚目は冒頭の製品CG
     stills: wide(5),
   },
   {
