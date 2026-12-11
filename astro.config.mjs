@@ -6,7 +6,7 @@ const base = (process.env.BASE_PATH || '/').replace(/\/$/, '');
 
 // 現サイト（Adobe Portfolio）のURLから、新しいページへ転送する
 const redirects = Object.fromEntries(
-  [['/home', '/'], ['/about-1', '/about/'], ...WORKS.map((w) => [w.oldPath, `/works/${w.slug}/`])].map(([from, to]) => [from, base + to]),
+  [['/home', '/'], ['/about-1', '/about/'], ...WORKS.filter((w) => w.oldPath).map((w) => [w.oldPath, `/works/${w.slug}/`])].map(([from, to]) => [from, base + to]),
 );
 
 export default defineConfig({

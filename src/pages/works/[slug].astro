@@ -50,6 +50,15 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
     {work.video && <WorkVideo work={work} />}
 
     {
+      work.short && (
+        <section class="short rise">
+          <h2 class="caption dim">縦型・短尺版</h2>
+          <WorkVideo work={work} video={work.short} label="縦型・短尺版" />
+        </section>
+      )
+    }
+
+    {
       rows.length > 0 && (
         <dl class="summary rise">
           {rows.map(([k, v]) => (
@@ -104,6 +113,14 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
     content: '／';
     margin-inline: 0.6em;
     color: var(--muted);
+  }
+
+  .short {
+    margin-top: var(--block-gap);
+  }
+  .short h2 {
+    margin: 0 0 var(--label-gap);
+    font-weight: inherit;
   }
 
   /* 項目名は2列、内容は3列目から */

@@ -2,20 +2,35 @@
 // 作例の動画。YouTube は再生前の画像（16:9、<thumb>-poster-800/1600.jpg）を先に見せ、押したときにプレーヤーを読み込む（ページを軽く保つため）。
 // Adobe（Adobe Portfolio に置いた動画）は、プレーヤー側でサムネイルを出すので、そのまま埋め込む。
 // 2026-12-07 の決定：Adobe の契約を続ける前提で、YouTube には移さない。再生できなくなったら置き場所を移す。
-import type { Work } from '../data/works';
+// file（サイトに直接置いた動画）は、押すまで読み込まない（preload="none"）。再生前は <src>.jpg を出す。
+import type { Work, Video } from '../data/works';
 import { url } from '../lib/url';
 
 interface Props {
   work: Work;
+  video?: Video;
+  label?: string;
 }
-const { work } = Astro.props;
-const v = work.video!;
-const title = `${work.client}（${work.category}）`;
+const { work, video, label } = Astro.props;
+const v = video ?? work.video!;
+const title = `${work.client}（${label ?? work.category}）`;
+const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
 ---
 
-<div class="video">
+<div class:list={['video', { tall: v.provider === 'file' && v.h > v.w }]} style={`aspect-ratio: ${ratio}`}>
   {
-    v.provider === 'youtube' ? (
+    v.provider === 'file' ? (
+      <video
+        src={url(`/videos/${v.src}.mp4`)}
+        poster={url(`/videos/${v.src}.jpg`)}
+        controls
+        playsinline
+        preload="none"
+        width={v.w}
+        height={v.h}
+        title={title}
+      />
+    ) : v.provider === 'youtube' ? (
       <button class="facade" type="button" data-yt={v.id} aria-label={`動画を再生：${title}`}>
         <img
           src={url(`/images/works/${work.thumb}-poster-1600.jpg`)}
@@ -60,12 +75,20 @@ const title = `${work.client}（${work.category}）`;
     background: var(--surface);
   }
   .video :global(iframe),
+  .video video,
   .facade {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
+  }
+  .video video {
+    background: #000;
+  }
+  /* 縦型は横幅を抑える（PCで画面いっぱいの縦長にしない） */
+  .video.tall {
+    width: min(100%, 360px);
   }
   .facade {
     padding: 0;

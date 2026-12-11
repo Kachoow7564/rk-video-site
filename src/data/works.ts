@@ -3,7 +3,8 @@
 // summary は「目的・担当・尺」の3行。confirmed: true は加藤さんの事実確認済み（2026-12-05）。尺が空のものは表示しない。
 export type Video =
   | { provider: 'youtube'; id: string }
-  | { provider: 'adobe'; id: string }; // Adobe Portfolio に置いた動画。Adobe側のサイトと動画を消すと再生できなくなる
+  | { provider: 'adobe'; id: string } // Adobe Portfolio に置いた動画。Adobe側のサイトと動画を消すと再生できなくなる
+  | { provider: 'file'; src: string; w: number; h: number }; // サイトに直接置いた動画。public/videos/<src>.mp4 と、再生前の画像 <src>.jpg
 
 export type Still = { n: number; w: number; h: number };
 
@@ -12,10 +13,11 @@ export type Work = {
   category: string;
   client: string;
   industry: string;
-  oldPath: string; // 現サイト（Adobe Portfolio）のURL。転送用ページに使う
+  oldPath?: string; // 現サイト（Adobe Portfolio）のURL。転送用ページに使う。切り替え後に足した作例にはない
   thumb?: string; // public/images/works/ の画像名（拡張子・幅なし）
   featured?: boolean; // Home に出すもの
   video?: Video;
+  short?: Video; // 縦型の短尺版。本編の下に小さく置く
   summary?: { purpose: string; role: string; length: string; confirmed: boolean };
   stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
 };
@@ -25,6 +27,24 @@ export type Work = {
 const wide = (count: number, h = 900): Still[] => Array.from({ length: count }, (_, i) => ({ n: i + 1, w: 1600, h }));
 
 export const WORKS: Work[] = [
+  {
+    slug: 'abcom',
+    category: 'プロモーション・サービス紹介',
+    client: '株式会社アクティブ・ブレインズ',
+    industry: 'コミュニケーション機器',
+    thumb: 'abcom',
+    featured: true,
+    video: { provider: 'file', src: 'abcom-long', w: 1920, h: 1080 },
+    short: { provider: 'file', src: 'abcom-short', w: 1080, h: 1920 },
+    summary: {
+      purpose: '騒がしい現場でも会話できる骨伝導インカム「ABCom」の使用感を、塗装の作業現場で実際に使う様子で伝える',
+      role: '企画、構成、撮影、編集、冒頭の製品CG（商品写真の撮影も担当）',
+      length: '約1分30秒（縦型の短尺版は約30秒）',
+      confirmed: true,
+    },
+    // 1枚目は冒頭の製品CG。塗装店の名前が写る場面（ヘルメット、事務所のカレンダー）は使わない
+    stills: wide(5),
+  },
   {
     slug: 'hitotoshite',
     category: '企業紹介・採用',
@@ -114,7 +134,6 @@ export const WORKS: Work[] = [
     industry: 'YouTube運用代行',
     oldPath: '/vpwevima',
     thumb: 'wevima',
-    featured: true,
     video: { provider: 'adobe', id: '3axCbUvnYZL' },
     summary: {
       purpose: 'YouTube運用代行サービスと、その背景にある広告業界での経験を伝える',
