@@ -11,8 +11,9 @@ export const SITE = {
   contactEndpoint: process.env.CONTACT_ENDPOINT || '',
   // Google アナリティクス（GA4）の測定ID（G-XXXXXXXXXX）。空のあいだ、または仮公開中（noindex）は計測タグを出さない
   gaId: process.env.GA_ID || '',
-  // 仮公開中は検索エンジンに登録させない。ドメイン切り替え後に false にする。
-  noindex: process.env.NOINDEX !== 'false',
+  // 検索エンジンに登録させない（仮公開用）。NOINDEX が 'true' のときだけ有効。
+  // 設定が抜けたり書き間違えたりしても、サイト全体が検索から消えないようにしてある（2026-12-20 変更）
+  noindex: process.env.NOINDEX === 'true',
 };
 
 export const NAV = [
