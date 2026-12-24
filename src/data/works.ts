@@ -97,7 +97,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'conference-2025-op',
-    category: 'イベントOP',
+    category: 'イベント映像',
     client: '起業家カンファレンス2025',
     industry: '',
     oldPath: '/op2025',
@@ -147,7 +147,7 @@ export const WORKS: Work[] = [
   },
   {
     slug: 'the-shift-ed',
-    category: 'イベントED',
+    category: 'イベント映像',
     client: '起業家カンファレンス-THE SHIFT',
     industry: '',
     oldPath: '/ed-the-shift',
