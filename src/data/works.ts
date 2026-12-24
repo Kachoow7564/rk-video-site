@@ -1,6 +1,6 @@
 // 作例の一覧。並び順は Works 一覧の表示順。
 // industry が空のものは事実確認待ち。
-// summary は「目的・担当・尺」の3行。confirmed: true は加藤さんの事実確認済み（2026-12-05）。尺が空のものは表示しない。
+// summary は「目的・担当・尺」の3行。作り方で伝えたいことがある作例だけ making（制作）を足す。confirmed: true は加藤さんの事実確認済み（2026-12-05）。尺が空のものは表示しない。
 export type Video =
   | { provider: 'youtube'; id: string }
   | { provider: 'adobe'; id: string } // Adobe Portfolio に置いた動画。Adobe側のサイトと動画を消すと再生できなくなる
@@ -22,7 +22,7 @@ export type Work = {
   video?: Video;
   short?: Video; // 縦型の短尺版。本編の下に小さく置く
   more?: Clips[]; // 同じ依頼で作ったほかの動画。本編の下に、見出しつきで並べる
-  summary?: { purpose: string; role: string; length: string; credit?: string; confirmed: boolean };
+  summary?: { purpose: string; making?: string; role: string; length: string; credit?: string; confirmed: boolean };
   stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
 };
 
@@ -122,9 +122,10 @@ export const WORKS: Work[] = [
       },
     ],
     summary: {
-      purpose: '登壇する起業家を紹介し、会場の幕開けをつくるオープニング映像',
+      purpose: '会場の幕開けをつくるオープニング、登壇する起業家の紹介、次回を予告するエンディング',
+      making: 'エンディングは、事前に撮影した次回予告のシーンが主です。大枠を先に編集しておき、当日撮影した登壇者のカットを加えて、当日に書き出しました。',
       role: '撮影、編集',
-      length: '約1分',
+      length: 'オープニング 約1分、登壇者紹介 各約16秒、エンディング 約1分',
       confirmed: true,
     },
     stills: wide(5, 690),
@@ -171,9 +172,10 @@ export const WORKS: Work[] = [
       },
     ],
     summary: {
-      purpose: '当日の登壇と会場の様子を、閉会時に上映するエンディング映像',
+      purpose: '開会時のオープニング、登壇者の紹介、当日の様子を閉会時に上映するエンディング',
+      making: 'エンディングは当日の撮って出しです。事前に大枠を編集しておき、当日撮影した登壇者のカットを入れて書き出しました。',
       role: '当日の撮影、編集、上映',
-      length: '約1分20秒',
+      length: 'オープニング 約1分20秒、登壇者紹介 各約20秒、エンディング 約1分20秒',
       confirmed: true,
     },
     stills: wide(5, 685),
