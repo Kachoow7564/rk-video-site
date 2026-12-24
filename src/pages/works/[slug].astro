@@ -60,6 +60,22 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
     }
 
     {
+      work.more?.map((g) => (
+        <section class="more rise">
+          <h2 class="caption dim">{g.heading}</h2>
+          <ul class:list={['clips', { one: g.items.length === 1, tall: g.items.every((it) => it.video.provider === 'file' && it.video.h > it.video.w) }]}>
+            {g.items.map((it) => (
+              <li>
+                <WorkVideo work={work} video={it.video} label={it.label} />
+                {g.items.length > 1 && <p class="caption">{it.label}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
       rows.length > 0 && (
         <dl class="summary rise">
           {rows.map(([k, v]) => (
@@ -116,12 +132,46 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
     color: var(--muted);
   }
 
-  .short {
+  .short,
+  .more {
     margin-top: var(--block-gap);
   }
-  .short h2 {
+  .short h2,
+  .more h2 {
     margin: 0 0 var(--label-gap);
     font-weight: inherit;
+  }
+
+  /* ほかの動画：横長は3本ずつ、縦型は4本ずつ並べる（12列の格子の4列ぶん・3列ぶん） */
+  .clips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px var(--col-gap);
+  }
+  .clips.tall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* 1本だけのまとまり：見出しが名前を兼ねる。半分の幅で置く */
+  .clips.one {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clips :global(.video.tall) {
+    width: 100%;
+  }
+  /* 小さく並べた動画では、再生ボタンを左下に寄せる（中央に置くと、顔やお名前の文字に重なるため） */
+  .more .clips :global(.file-play .play) {
+    left: 6%;
+    top: auto;
+    bottom: 6%;
+    width: clamp(30px, 11cqw, 44px);
+    transform: none;
+  }
+  .more .clips :global(.file-play .play::after) {
+    font-size: clamp(10px, 3.4cqw, 14px);
+  }
+  .clips p {
+    margin: 12px 0 0;
+    color: var(--text-sub);
   }
 
   /* 項目名は2列、内容は3列目から */
@@ -180,6 +230,29 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
   }
 
   @media (max-width: 760px) {
+    /* スマホ：横長は2本ずつ。縦型は横に送って見る（縦に積むと動画だけで画面3つぶんになるため）。次の1本を少し見せて、続きがあると分かるようにする */
+    .clips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .clips.one {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .clips.tall {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .clips.tall::-webkit-scrollbar {
+      display: none;
+    }
+    .clips.tall li {
+      flex: 0 0 64%;
+      scroll-snap-align: start;
+    }
     /* スマホでは項目名と内容を横に並べたままにする */
     .summary div {
       grid-template-columns: 4.5em minmax(0, 1fr);

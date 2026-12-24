@@ -8,6 +8,9 @@ export type Video =
 
 export type Still = { n: number; w: number; h: number };
 
+// 同じ依頼で作ったほかの動画のまとまり（縦型の3本、登壇者紹介の6本など）。label は動画の下に出す名前
+export type Clips = { heading: string; items: { label: string; video: Video }[] };
+
 export type Work = {
   slug: string;
   category: string;
@@ -18,6 +21,7 @@ export type Work = {
   featured?: boolean; // Home に出すもの
   video?: Video;
   short?: Video; // 縦型の短尺版。本編の下に小さく置く
+  more?: Clips[]; // 同じ依頼で作ったほかの動画。本編の下に、見出しつきで並べる
   summary?: { purpose: string; role: string; length: string; credit?: string; confirmed: boolean };
   stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
 };
@@ -55,6 +59,17 @@ export const WORKS: Work[] = [
     thumb: 'hitotoshite',
     featured: true,
     video: { provider: 'adobe', id: 'MUwTdezWRqx' },
+    // 同じ依頼で作った縦型3本。掲載は先方の了承に含まれる（2026-12-23 加藤さん確認。利用者の方は映っていない）
+    more: [
+      {
+        heading: '各事業の縦型動画',
+        items: [
+          { label: 'ひつじの輪｜就労支援事業所の利用者募集', video: { provider: 'file', src: 'hitotoshite-hitsujinowa', w: 1080, h: 1920 } },
+          { label: 'ペーターズカレー｜カレー店', video: { provider: 'file', src: 'hitotoshite-peters-curry', w: 1080, h: 1920 } },
+          { label: '羊と鹿とときどき猪｜ジンギスカン店', video: { provider: 'file', src: 'hitotoshite-hitsuji-shika-inoshishi', w: 720, h: 1280 } },
+        ],
+      },
+    ],
     summary: {
       purpose: '千葉・成田で羊の牧場をつくる取り組みを、事業紹介として伝える',
       role: '代表インタビューと牧場の撮影、構成、編集',
@@ -88,6 +103,24 @@ export const WORKS: Work[] = [
     oldPath: '/op2025',
     thumb: 'conference-2025-op',
     video: { provider: 'adobe', id: '2iFKeDfJJzT' },
+    // 登壇者紹介6本（各16秒）と、エンディング（57秒）。お名前の表示は加藤さんの指示（2026-12-23）
+    more: [
+      {
+        heading: '登壇者紹介',
+        items: [
+          { label: '須山彰人さん', video: { provider: 'file', src: 'conference-2025-intro-1', w: 1280, h: 720 } },
+          { label: '丸地かなさん', video: { provider: 'file', src: 'conference-2025-intro-2', w: 1280, h: 720 } },
+          { label: '安井百合子さん', video: { provider: 'file', src: 'conference-2025-intro-3', w: 1280, h: 720 } },
+          { label: '川邊耕司さん', video: { provider: 'file', src: 'conference-2025-intro-4', w: 1280, h: 720 } },
+          { label: '荻原空さん', video: { provider: 'file', src: 'conference-2025-intro-5', w: 1280, h: 720 } },
+          { label: '小松ことみさん', video: { provider: 'file', src: 'conference-2025-intro-6', w: 1280, h: 720 } },
+        ],
+      },
+      {
+        heading: 'エンディング',
+        items: [{ label: 'エンディング', video: { provider: 'file', src: 'conference-2025-ed', w: 1280, h: 720 } }],
+      },
+    ],
     summary: {
       purpose: '登壇する起業家を紹介し、会場の幕開けをつくるオープニング映像',
       role: '撮影、編集',
@@ -120,6 +153,23 @@ export const WORKS: Work[] = [
     oldPath: '/ed-the-shift',
     thumb: 'the-shift-ed',
     video: { provider: 'adobe', id: 'Mjn7zLIyBq6' },
+    // オープニング（約1分20秒）と登壇者紹介8本（各20秒）。お名前の表示は加藤さんの指示（2026-12-23）
+    more: [
+      {
+        heading: 'オープニングと登壇者紹介',
+        items: [
+          { label: 'オープニング', video: { provider: 'file', src: 'the-shift-op', w: 1280, h: 720 } },
+          { label: '高橋奈央子さん', video: { provider: 'file', src: 'the-shift-01', w: 1280, h: 720 } },
+          { label: '星乃ろみさん', video: { provider: 'file', src: 'the-shift-02', w: 1280, h: 720 } },
+          { label: '岸野まきさん', video: { provider: 'file', src: 'the-shift-03', w: 1280, h: 720 } },
+          { label: '大田香織さん', video: { provider: 'file', src: 'the-shift-04', w: 1280, h: 720 } },
+          { label: '小松さやかさん', video: { provider: 'file', src: 'the-shift-05', w: 1280, h: 720 } },
+          { label: 'あめくさん', video: { provider: 'file', src: 'the-shift-06', w: 1280, h: 720 } },
+          { label: '須山彰人さん', video: { provider: 'file', src: 'the-shift-07', w: 1280, h: 720 } },
+          { label: '三浦ゆりさん', video: { provider: 'file', src: 'the-shift-08', w: 1280, h: 720 } },
+        ],
+      },
+    ],
     summary: {
       purpose: '当日の登壇と会場の様子を、閉会時に上映するエンディング映像',
       role: '当日の撮影、編集、上映',
