@@ -9,7 +9,7 @@ interface Props {
 const { href, label } = Astro.props;
 ---
 
-<a class="back" href={url(href)}><span aria-hidden="true">← </span>{label}</a>
+<a class="back" href={url(href)}><span class="arrow" aria-hidden="true">← </span>{label}</a>
 
 <style>
   .back {
@@ -22,6 +22,9 @@ const { href, label } = Astro.props;
     text-transform: uppercase;
     text-decoration: none;
     color: var(--text);
+  }
+  .back .arrow {
+    color: var(--accent);
   }
   .back:hover {
     text-decoration: underline;

@@ -1,0 +1,7 @@
+---
+// 中の文章を、文と読点の切れ目で折り返す（src/lib/lines.ts）
+import { lines } from '../lib/lines';
+const html = lines(await Astro.slots.render('default'));
+---
+
+<Fragment set:html={html} />

@@ -4,8 +4,10 @@ import ContactCta from '../../components/ContactCta.astro';
 import WorkVideo from '../../components/WorkVideo.astro';
 import Phrased from '../../components/Phrased.astro';
 import BackLink from '../../components/BackLink.astro';
+import Lines from '../../components/Lines.astro';
 import NextLink from '../../components/NextLink.astro';
 import { WORKS, type Work } from '../../data/works';
+import { line } from '../../lib/lines';
 import { url } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -82,7 +84,7 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
           {rows.map(([k, v]) => (
             <div class="grid12">
               <dt class="caption dim">{k}</dt>
-              <dd>{v}</dd>
+              <dd set:html={line(v)} />
             </div>
           ))}
         </dl>
@@ -109,7 +111,7 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
       }
     </ul>
 
-    <p class="note rise">撮影の前に、何をどの順で伝えるかを整理してから進めています。進め方は<a href={url('/about/')}>About</a>に記しています。</p>
+    <Lines><p class="note rise">撮影の前に、何をどの順で伝えるかを整理してから進めています。進め方は<a href={url('/about/')}>About</a>に記しています。</p></Lines>
 
     <NextLink href={`/works/${next.slug}/`} text={next.client} ariaLabel="次の作例" />
   </article>

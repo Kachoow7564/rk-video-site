@@ -3,6 +3,7 @@
 // 写真あり（既定）：後ろ姿の写真の左下に Contact の文字を重ねる。写真全体が押せる。
 // photo={false}：写真なしの大きな1行（実績の各ページ用。作品のあとに本人の写真を出さない）。上に罫線を引く。
 // lead を渡すと前文つき（読み終えた後のページ用）、省略すると前文なし（Home 用）
+import { line } from '../lib/lines';
 import { url } from '../lib/url';
 
 interface Props {
@@ -14,7 +15,7 @@ const { lead, photo = true } = Astro.props;
 
 <section class:list={['contact', 'rise', photo ? 'photo' : 'plain']}>
   <div class="container">
-    {!photo && lead && <p class="lead">{lead}</p>}
+    {lead && <p class="lead" set:html={line(lead)} />}
     <a href={url('/contact/')}>
       {photo && (
         <picture>
@@ -37,7 +38,6 @@ const { lead, photo = true } = Astro.props;
       )}
       <span class="row">
         <span class="text">
-          {photo && lead && <span class="lead">{lead}</span>}
           <span class="word display">Contact</span>
         </span>
         <span class="arrow" aria-hidden="true">→</span>
@@ -103,6 +103,7 @@ const { lead, photo = true } = Astro.props;
     font-size: clamp(2.4rem, 9vw, 7rem);
   }
   .plain .arrow {
+    color: var(--accent);
     font-size: clamp(1.6rem, 5vw, 4rem);
   }
 
@@ -120,14 +121,12 @@ const { lead, photo = true } = Astro.props;
     width: 100%;
     aspect-ratio: 21 / 9;
     object-fit: cover;
-    /* ページの終わりで主張しすぎないよう、ほかの本人写真（0.78）より暗くする */
-    filter: grayscale(1) contrast(1.08) brightness(0.6);
     transition: filter 0.6s var(--ease);
   }
-  /* カーソルを載せたとき、少しだけ色と明るさを戻す（Home の About の写真と同じ動き） */
+  /* カーソルを載せたとき、少しだけ明るくする（Home の About の写真と同じ動き） */
   @media (hover: hover) {
     .photo a:hover img {
-      filter: grayscale(0.7) contrast(1.08) brightness(0.74);
+      filter: var(--photo) brightness(1.12);
     }
   }
   /* 文字を読めるように、下に向かって暗くする */
@@ -135,7 +134,8 @@ const { lead, photo = true } = Astro.props;
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(27 30 31 / 0.88) 0%, rgb(27 30 31 / 0.5) 28%, rgb(27 30 31 / 0) 62%);
+    border-bottom: 3px solid var(--accent);
+    background: var(--band);
     pointer-events: none;
   }
   .photo .row {
@@ -146,8 +146,7 @@ const { lead, photo = true } = Astro.props;
     align-items: flex-end;
   }
   .photo .lead {
-    margin-bottom: clamp(6px, 1vw, 14px);
-    color: var(--text);
+    margin-bottom: var(--label-gap);
   }
   .photo .word {
     display: block;

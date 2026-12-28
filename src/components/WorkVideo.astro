@@ -47,7 +47,7 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
       </button>
     ) : (
       <iframe
-        src={`https://www-ccv.adobe.io/v1/player/ccv/${v.id}/embed?bgcolor=%231b1e1f&lazyLoading=true&api_key=BehancePro2View`}
+        src={`https://www-ccv.adobe.io/v1/player/ccv/${v.id}/embed?bgcolor=%232b2f30&lazyLoading=true&api_key=BehancePro2View`}
         title={title}
         loading="lazy"
         allow="fullscreen; picture-in-picture"
@@ -127,7 +127,7 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
     aspect-ratio: 1;
     border: 1px solid rgb(255 255 255 / 0.85);
     border-radius: 50%;
-    background: rgb(27 30 31 / 0.45);
+    background: rgb(43 47 48 / 0.5);
     transform: translate(-50%, -50%);
     transition: background 0.3s;
   }
@@ -154,7 +154,7 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
     box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
   }
   .file-play .play::after {
-    border-color: transparent transparent transparent #1b1e1f;
+    border-color: transparent transparent transparent var(--bg);
     font-size: clamp(14px, 5.2cqw, 26px);
   }
   .file-play:hover .play,

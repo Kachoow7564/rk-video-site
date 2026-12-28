@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ContactCta from '../components/ContactCta.astro';
+import Lines from '../components/Lines.astro';
 import Phrased from '../components/Phrased.astro';
 import { WORKS } from '../data/works';
 import { SITE } from '../data/site';
@@ -31,7 +32,7 @@ const jsonLd = {
     <span class="label">Philosophy</span>
     <h1 id="philosophy" class="display"><Phrased text="事業を|理解する|ことから、" /><br /><Phrased text="映像は|始まる。" /></h1>
     <div class="intro">
-      <p>事業者様向けの映像制作を行っております。横浜を拠点に、全国各地ご対応いたします。</p>
+      <Lines><p>事業者様向けの映像制作を行っております。横浜を拠点に、全国各地ご対応いたします。</p></Lines>
     </div>
   </section>
 
@@ -97,7 +98,7 @@ const jsonLd = {
                 <span class="name display"><Phrased text={work.client} /></span>
                 {work.industry && <span class="ind caption dim">{work.industry}</span>}
                 <span class="go">
-                  作例を見る<span aria-hidden="true"> →</span>
+                  作例を見る<span class="arrow" aria-hidden="true"> →</span>
                 </span>
               </span>
             </a>
@@ -170,7 +171,8 @@ const jsonLd = {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(27 30 31 / 0.8) 0%, rgb(27 30 31 / 0.4) 26%, rgb(27 30 31 / 0) 58%);
+    border-bottom: 3px solid var(--accent);
+    background: var(--band);
     pointer-events: none;
   }
   .over {
@@ -208,10 +210,10 @@ const jsonLd = {
   .wide:focus-visible .arrow {
     transform: translateX(12px);
   }
-  /* カーソルを載せたとき、白黒の写真に少しだけ色と明るさを戻す（触って操作する端末では起きない） */
+  /* カーソルを載せたとき、写真を少しだけ明るくする（触って操作する端末では起きない） */
   @media (hover: hover) {
     .wide:hover img {
-      filter: grayscale(0.7) contrast(1.08) brightness(0.9);
+      filter: var(--photo) brightness(1.12);
     }
   }
 
@@ -278,11 +280,14 @@ const jsonLd = {
     width: fit-content;
     margin-top: 22px;
     padding-bottom: 6px;
-    border-bottom: 1px solid var(--muted);
+    border-bottom: 1px solid var(--accent);
     font-size: var(--fs-md);
     font-weight: 600;
     color: var(--text);
     transition: border-color 0.2s;
+  }
+  .go .arrow {
+    color: var(--accent);
   }
   .row:hover .go {
     border-color: var(--text);

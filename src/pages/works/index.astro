@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Lines from '../../components/Lines.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { WORKS } from '../../data/works';
@@ -10,7 +11,7 @@ import { WORKS } from '../../data/works';
     <header class="head load">
       <span class="label">Works</span>
       <h1 class="display page-title">制作実績</h1>
-      <p>それぞれのページに、制作の目的と、私が担当した範囲を記しています。</p>
+      <Lines><p>それぞれのページに、制作の目的と、私が担当した範囲を記しています。</p></Lines>
     </header>
     <ul class="work-grid grid12">
       {WORKS.map((work) => <WorkCard work={work} />)}

@@ -75,8 +75,8 @@ const isCurrent = (href: string) => (href === '/' ? here === '/' : here.startsWi
     left: 0;
     right: 0.16em; /* 最後の字の字間ぶん、下線を短くする */
     bottom: 0;
-    height: 1px;
-    background: currentColor;
+    height: 2px;
+    background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.25s var(--ease);

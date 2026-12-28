@@ -4,6 +4,7 @@
 // 文字の多いページにしない。各段は1〜2文まで
 import Base from '../../layouts/Base.astro';
 import ContactCta from '../../components/ContactCta.astro';
+import Lines from '../../components/Lines.astro';
 import Phrased from '../../components/Phrased.astro';
 
 const steps = [
@@ -57,7 +58,7 @@ const faq = [
   <div class="container page flow">
     <span class="label load">Flow</span>
     <h1 class="display page-title load"><Phrased text="ご依頼の|流れ" /></h1>
-    <p class="intro load">ご相談から納品までの進め方です。</p>
+    <Lines><p class="intro load">ご相談から納品までの進め方です。</p></Lines>
 
     <ol class="steps">
       {
@@ -67,7 +68,7 @@ const faq = [
             <h2 class="display">{s.name}</h2>
             <span class="chev" aria-hidden="true" style={`--k:${(i / (steps.length - 1)).toFixed(2)}`} />
             <div class="body">
-              {s.text.map((t) => <p>{t}</p>)}
+              <Lines>{s.text.map((t) => <p>{t}</p>)}</Lines>
             </div>
           </li>
         ))
@@ -83,7 +84,7 @@ const faq = [
             <div class="qa grid12 rise">
               <dt class="display">{f.q}</dt>
               <dd>
-                {f.a.map((t) => <p>{t}</p>)}
+                <Lines>{f.a.map((t) => <p>{t}</p>)}</Lines>
               </dd>
             </div>
           ))
@@ -121,6 +122,7 @@ const faq = [
     padding-block: var(--pad);
   }
   .num {
+    color: var(--accent);
     grid-column: 1 / 2;
     font-size: 2.6rem;
     line-height: 1;

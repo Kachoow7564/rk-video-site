@@ -7,9 +7,11 @@ import Base from '../../layouts/Base.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import Phrased from '../../components/Phrased.astro';
 import BackLink from '../../components/BackLink.astro';
+import Lines from '../../components/Lines.astro';
 import NextLink from '../../components/NextLink.astro';
 import { posts, fmtDate, isoDate, plain } from '../../lib/blog';
 import { SITE } from '../../data/site';
+import { line } from '../../lib/lines';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -58,7 +60,9 @@ const jsonLd = post && {
         <div class="grid12">
           <div class="text-col prose">
             {post.data.cover && <Image class="cover" src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 760px) 92vw, 640px" loading="eager" />}
-            <Content />
+            <Lines>
+              <Content />
+            </Lines>
           </div>
         </div>
 
@@ -84,7 +88,7 @@ const jsonLd = post && {
                   <span class="name display">
                     <Phrased text={p.data.title} />
                   </span>
-                  <span class="desc">{p.data.description}</span>
+                  <span class="desc" set:html={line(p.data.description)} />
                 </span>
                 <span class="arrow" aria-hidden="true">
                   →
@@ -111,7 +115,7 @@ const jsonLd = post && {
     margin: 18px 0 0;
   }
 
-  /* 記事の写真と図。本人が写る写真なので、ほかのページと同じく白黒にして沈める */
+  /* 記事の写真と図。見せ方は、ほかのページの本人写真とそろえる */
   .prose :global(img) {
     display: block;
     width: auto;
@@ -119,7 +123,7 @@ const jsonLd = post && {
     height: auto;
     max-height: 640px; /* 縦の写真が画面より長くならないようにする */
     margin-block: 0;
-    filter: grayscale(1) contrast(1.08) brightness(0.86);
+    filter: var(--photo);
   }
   .prose :global(.cover) {
     margin-bottom: 2.4em;
@@ -174,6 +178,7 @@ const jsonLd = post && {
     color: var(--text-sub);
   }
   .posts .arrow {
+    color: var(--accent);
     grid-column: 12;
     justify-self: end;
     font-size: var(--fs-name);
@@ -195,7 +200,7 @@ const jsonLd = post && {
       display: none;
     }
     .posts .name {
-      text-decoration-color: var(--muted);
+      text-decoration-color: var(--accent);
     }
   }
 </style>

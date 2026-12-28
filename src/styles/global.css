@@ -2,25 +2,31 @@
    rk-video.com 共通スタイル
 
    色の決まり
-   - 作り手は黒子なので、地は深いダークグレー
-   - 加藤本人の写真は白黒にして明るさを抑える（.self-photo）
-   - 作例の画像だけが色つきで明るく見える
-   - 色を持つのは作例と写真だけ。文字や部品は無彩色にする
-   - 押せる場所は、色ではなく下線・囲み・太字・矢印で示す
+   - 地はダークグレー。Instagram の投稿の地と同じ色
+   - 加藤本人の写真の見せ方は、どのページも --photo の1か所で決める（.self-photo、コラムの写真、Home と Contact の帯）
+   - 本人の写真は彩度と明るさを少し下げ、作例より前に出さない
+   - 写真に文字を重ねる帯は、文字の高さだけ下から暗くし（--band）、下端に差し色の線を引く
+   - 差し色は青緑の1色だけ（--accent）。Instagram の投稿と同じ色。
+     英字ラベル、リンクの下線、矢印、番号、記事の見出しの線に使い、本文と見出しの文字には使わない
+   - 押せる場所は、下線・囲み・太字・矢印で示す（色だけで示さない）
    - #004d4d は面の色として使う（文字には使わない。暗い地では読めない）
    ============================================================ */
 
 :root {
   color-scheme: dark;
 
-  --bg: #1b1e1f;
-  --surface: #232728;
+  --bg: #2b2f30;
+  --surface: #353a3b;
   --text: #eceeed;
-  --text-sub: #b9c0bf;
-  --muted: #858f8e;
-  --line: #363d3d;
+  --text-sub: #c3cac9;
+  --muted: #9aa4a3;
+  --line: #474f4f;
   --strong: #ffffff; /* ホバー時など、いちばん明るい文字 */
   --brand: #004d4d;
+  --accent: #56aaa8; /* 差し色。--brand を明るくした青緑 */
+
+  --photo: saturate(0.65) contrast(1.02) brightness(0.86);
+  --band: linear-gradient(to top, rgb(18 26 27 / 0.78) 0%, rgb(18 26 27 / 0.52) 20%, rgb(18 26 27 / 0.16) 36%, rgb(18 26 27 / 0) 48%);
 
   /* 見出し用の明朝は、使う文字だけを抜き出して同梱する（scripts/subset-font.mjs） */
   --display: 'RK Display', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
@@ -120,7 +126,7 @@ figure {
 a {
   color: var(--text);
   text-decoration-line: underline;
-  text-decoration-color: var(--muted);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.3em;
   text-decoration-thickness: 1px;
   transition: text-decoration-color 0.2s, color 0.2s;
@@ -241,7 +247,7 @@ main:has(> .contact) {
   letter-spacing: 0.24em;
   line-height: 1;
   text-transform: uppercase;
-  color: var(--text-sub);
+  color: var(--accent);
 }
 
 /* ---------- 読みもの（ブログ記事、個人情報の取り扱い） ---------- */
@@ -263,6 +269,18 @@ main:has(> .contact) {
   margin: 2.6em 0 0.8em;
   font-size: var(--fs-card);
   letter-spacing: 0.08em;
+}
+/* 見出しの左上に、差し色の短い線を引く */
+.prose h2::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin-bottom: 14px;
+  background: var(--accent);
+}
+.prose li::marker {
+  color: var(--accent);
 }
 .prose h3 {
   margin: 2em 0 0.6em;
@@ -298,6 +316,23 @@ main:has(> .contact) {
   border-top: 1px solid var(--line);
 }
 
+/* 文ごとに行を改め、長い文は読点の後ろで折り返す（src/lib/lines.ts が ln-s・ln-c と <wbr> を入れる） */
+.ln-s {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.ln-c {
+  display: inline-block;
+  text-wrap: balance;
+}
+@media (min-width: 761px) {
+  .ln-c.long {
+    display: inline;
+  }
+}
+
 /* ---------- リンク ---------- */
 
 .text-link {
@@ -307,7 +342,7 @@ main:has(> .contact) {
   align-items: center;
   gap: 0.6em;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: 1px solid var(--accent);
   font-size: var(--fs-md);
   font-weight: 600;
   text-decoration: none;
@@ -318,6 +353,7 @@ main:has(> .contact) {
   border-color: var(--text);
 }
 .text-link .arrow {
+  color: var(--accent);
   transition: transform 0.25s var(--ease);
 }
 .text-link:hover .arrow {
@@ -326,9 +362,9 @@ main:has(> .contact) {
 
 /* ---------- 写真 ---------- */
 
-/* 加藤本人が写る写真・作業の写真：白黒にして沈める */
+/* 加藤本人が写る写真・作業の写真 */
 .self-photo {
-  filter: grayscale(1) contrast(1.08) brightness(0.78);
+  filter: var(--photo);
 }
 
 /* ---------- 作例カード（Works 一覧用） ---------- */
