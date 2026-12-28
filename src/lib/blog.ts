@@ -1,10 +1,11 @@
 import { getCollection } from 'astro:content';
+import { SITE } from '../data/site';
 
-// 公開中の記事を、新しい順に返す（1回の build のあいだは読み込み結果を使い回す）
+// コラムの記事。公開中のものを、新しい順に返す（1回の build のあいだは読み込み結果を使い回す）
 type Post = Awaited<ReturnType<typeof getCollection<'blog'>>>[number];
 let cache: Promise<Post[]> | undefined;
 export function posts(): Promise<Post[]> {
-  cache ??= getCollection('blog', (p) => !p.data.draft).then((all) => all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()));
+  cache ??= getCollection('blog', (p) => !p.data.draft || SITE.showDrafts).then((all) => all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()));
   return cache;
 }
 

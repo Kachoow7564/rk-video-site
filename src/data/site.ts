@@ -14,6 +14,8 @@ export const SITE = {
   // 検索エンジンに登録させない（仮公開用）。NOINDEX が 'true' のときだけ有効。
   // 設定が抜けたり書き間違えたりしても、サイト全体が検索から消えないようにしてある（2026-12-20 変更）
   noindex: process.env.NOINDEX === 'true',
+  // 下書き（draft: true）のコラムも出す。手元で形を確かめるときだけ SHOW_DRAFTS を 'true' にする。本番では設定していない
+  showDrafts: process.env.SHOW_DRAFTS === 'true',
 };
 
 export const NAV = [

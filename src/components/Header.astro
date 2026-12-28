@@ -117,7 +117,25 @@ const isCurrent = (href: string) => (href === '/' ? here === '/' : here.startsWi
       grid-row: 2;
     }
     .nav ul {
-      gap: clamp(10px, 9vw - 18px, 24px); /* 5項目（Blog あり）でも幅320pxで1行に収まる間隔 */
+      gap: clamp(10px, 9vw - 18px, 24px); /* 5項目でも幅320pxで1行に収まる間隔 */
+    }
+    /* 6項目（Column あり）のときは、間隔と字間を詰めて1行に収める */
+    .nav ul:has(> :nth-child(6)) {
+      gap: clamp(6px, 7.5vw - 16px, 24px);
+    }
+    .nav ul:has(> :nth-child(6)) a {
+      letter-spacing: 0.06em;
+    }
+    .nav ul:has(> :nth-child(6)) a::after {
+      right: 0.06em;
+    }
+    @media (max-width: 350px) {
+      .nav ul:has(> :nth-child(6)) {
+        gap: 3px;
+      }
+      .nav ul:has(> :nth-child(6)) a {
+        letter-spacing: 0.03em;
+      }
     }
     .nav ul a {
       padding: 10px 0;
