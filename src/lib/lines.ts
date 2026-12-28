@@ -51,7 +51,8 @@ function cuts(text: string) {
         start = at;
       }
     });
-    sentence.add(at);
+    // 「。」の後ろに &NoBreak; がある文は、広い画面では次の文と同じ行に続け、狭い画面でだけ改行する
+    (text[at] === '\u2060' ? clause : sentence).add(at);
   }
   return { sentence, clause, phrase };
 }
