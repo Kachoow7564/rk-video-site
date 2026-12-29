@@ -1,98 +1,193 @@
 ---
 // トップの動画。先に止め絵を出し、ページの表示が終わってから動画を読み込んで、1回だけ流す。
-// 流し終えたら止め絵に戻す。横長と縦は画面幅で出し分け、片方だけを読み込む。
+// PC：横長の動画。流し終えたら同じ大きさの止め絵に戻す。
+// スマホ：正方形の動画。流し終えたとき、止めたとき、通り過ぎたときは、黒い細い帯（.big なし）に縮める。
 // 動きを減らす設定、通信量を節約する設定、自動再生できない端末では止め絵のまま（ボタンを押せば見られる）。
 import { url } from '../lib/url';
-const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の CSS と同じ値にする
+const PHONE = '(max-width: 600px)'; // スマホ用に切り替える幅。下の CSS と同じ値にする
 ---
 
-<div class="top-video container" data-tall={TALL} data-wide-src={url('/videos/top-wide.mp4')} data-tall-src={url('/videos/top-tall.mp4')}>
+<div
+  class="top-video container"
+  data-phone={PHONE}
+  data-wide-src={url('/videos/top-wide.mp4')}
+  data-square-src={url('/videos/top-square.mp4')}
+  data-square-still={`${url('/images/top-still-square-720.jpg')} 720w, ${url('/images/top-still-square-1080.jpg')} 1080w`}
+>
+  {/* 最初の大きさは、画面に出る前に決める。スマホで自動で流すときだけ正方形（.big）から始める */}
+  <script is:inline>
+    (function () {
+      const root = document.currentScript.parentElement;
+      let seen = false; // 同じ訪問の中で、もう流したか
+      try {
+        seen = sessionStorage.getItem('rk-top-video') === '1';
+      } catch (e) {}
+      const saving = navigator.connection && navigator.connection.saveData;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (seen) root.dataset.seen = '';
+      if (!calm && !saving) root.dataset.auto = '';
+      if (!calm && !saving && !seen && matchMedia(root.dataset.phone).matches) root.classList.add('big');
+    })();
+  </script>
   <div class="frame">
-    <picture>
-      <source media={TALL} srcset={`${url('/images/top-still-tall-720.jpg')} 720w, ${url('/images/top-still-tall-1080.jpg')} 1080w`} sizes="100vw" width="1080" height="1350" />
-      <img
-        src={url('/images/top-still-wide-1280.jpg')}
-        srcset={`${url('/images/top-still-wide-800.jpg')} 800w, ${url('/images/top-still-wide-1280.jpg')} 1280w, ${url('/images/top-still-wide-1920.jpg')} 1920w`}
-        sizes="(max-width: 1360px) 91vw, 1240px"
-        alt="カメラを構える加藤良輔"
-        width="1920"
-        height="816"
-        fetchpriority="high"
-      />
-    </picture>
+    <img
+      class="wide"
+      src={url('/images/top-still-wide-1280.jpg')}
+      srcset={`${url('/images/top-still-wide-800.jpg')} 800w, ${url('/images/top-still-wide-1280.jpg')} 1280w, ${url('/images/top-still-wide-1920.jpg')} 1920w`}
+      sizes="(max-width: 600px) 200px, (max-width: 1360px) 91vw, 1240px"
+      alt="カメラを構える加藤良輔"
+      width="1920"
+      height="816"
+      fetchpriority="high"
+    />
+    <img class="square" sizes="100vw" alt="" />
     <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-    <button type="button" hidden>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path class="i-play" d="M8 5.5v13l10.5-6.5z"></path>
-        <path class="i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"></path>
-      </svg>
-    </button>
   </div>
+  <button type="button" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path class="i-play" d="M8 5.5v13l10.5-6.5z"></path>
+      <path class="i-again" d="M5.2 9.2A7.4 7.4 0 1 1 4.6 12M5 4.6v4.8h4.8"></path>
+      <path class="i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"></path>
+    </svg>
+  </button>
 </div>
 
 <script is:inline>
   (function () {
     const root = document.querySelector('.top-video');
+    const frame = root.querySelector('.frame');
     const video = root.querySelector('video');
+    const square = root.querySelector('.square');
     const button = root.querySelector('button');
-    const tall = matchMedia(root.dataset.tall);
+    const phone = matchMedia(root.dataset.phone);
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const saving = navigator.connection && navigator.connection.saveData;
+    let played = 'seen' in root.dataset;
     let wanted = false; // 流してよい状態か（止めた、流し終えた、自動再生できなかったときは false）
-    let seen = false; // 画面に入っているか
+    let touching = false;
+    let timer = 0;
 
+    if (root.classList.contains('big')) loadSquare();
+
+    function loadSquare() {
+      if (!square.srcset) square.srcset = root.dataset.squareStill;
+    }
     function label() {
       root.classList.toggle('on', wanted);
-      button.setAttribute('aria-label', wanted ? '動画を止める' : '動画を再生する');
+      root.classList.toggle('played', played);
+      button.setAttribute('aria-label', wanted ? '動画を止める' : !phone.matches ? '動画を再生する' : played ? '動画をもう一度見る' : '動画を見る');
     }
     function play() {
-      if (!video.getAttribute('src')) video.src = tall.matches ? root.dataset.tallSrc : root.dataset.wideSrc;
+      if (!video.getAttribute('src')) video.src = phone.matches ? root.dataset.squareSrc : root.dataset.wideSrc;
       video.muted = true;
       video.play().catch((e) => {
-        if (e.name === 'AbortError') return; // 読み込み中に画面の外へ出て、こちらで止めたとき
-        wanted = false;
-        label();
+        if (e.name !== 'AbortError') finish(); // AbortError は、読み込み中に画面の外へ出て、こちらで止めたとき
       });
     }
-    function reset() {
+    // 流し終えた、または止めた。止め絵に戻し、スマホでは小さくする
+    function finish() {
       wanted = false;
-      root.classList.remove('show');
       video.pause();
+      root.classList.remove('show');
+      label();
+      settle();
+    }
+    function reset() {
+      root.classList.remove('big');
+      finish();
       video.removeAttribute('src');
       video.load();
-      label();
     }
-    video.addEventListener('playing', () => root.classList.add('show'));
-    video.addEventListener('ended', () => {
-      wanted = false;
-      root.classList.remove('show'); // 止め絵に戻す
-      label();
+
+    // スマホで、小さくしてよいときに小さくする。画面に残っている途中と、指が触れているあいだは高さを変えない
+    function settle() {
+      if (!phone.matches || !root.classList.contains('big') || touching || timer) return;
+      const box = frame.getBoundingClientRect();
+      if (box.bottom <= 0) {
+        if (wanted) finish(); // 通り過ぎたので止める（finish の中でもう一度ここへ来る）
+        else shrinkAbove();
+      } else if (!wanted && box.top >= 0) root.classList.remove('big');
+    }
+    // 画面より上にあるときは、縮んだぶんスクロール位置を戻し、読んでいる所を動かさない
+    function shrinkAbove() {
+      const html = document.documentElement;
+      const before = frame.offsetHeight;
+      html.style.overflowAnchor = 'none'; // ブラウザ自身の補正と二重にしない
+      root.classList.add('jump');
+      root.classList.remove('big');
+      scrollBy({ top: frame.offsetHeight - before, behavior: 'instant' });
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          root.classList.remove('jump');
+          html.style.overflowAnchor = '';
+        })
+      );
+    }
+    // スクロールが止まってから settle する（勢いで流れているあいだに位置を動かすと、iPhone で跳ねる）
+    function later() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = 0;
+        settle();
+      }, 180);
+    }
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('touchstart', () => (touching = true), { passive: true });
+    for (const type of ['touchend', 'touchcancel'])
+      addEventListener(type, (e) => {
+        touching = e.touches.length > 0;
+        if (!touching) later();
+      }, { passive: true });
+
+    video.addEventListener('playing', () => {
+      root.classList.add('show');
+      played = true;
+      try {
+        sessionStorage.setItem('rk-top-video', '1');
+      } catch (e) {}
     });
+    video.addEventListener('ended', finish);
     video.addEventListener('error', () => {
-      if (video.getAttribute('src')) reset();
+      if (!video.getAttribute('src')) return;
+      finish();
+      video.removeAttribute('src');
+      video.load();
     });
     button.addEventListener('click', () => {
+      if (phone.matches) {
+        if (wanted) return finish();
+        // 正方形に広げて、最初から流す
+        wanted = true;
+        loadSquare();
+        root.classList.add('big');
+        if (video.getAttribute('src')) video.currentTime = 0;
+        const top = frame.getBoundingClientRect().top;
+        if (top < 0) scrollBy({ top, behavior: calm.matches ? 'instant' : 'smooth' });
+        label();
+        return play();
+      }
       wanted = !wanted;
       label();
       if (wanted) play();
       else video.pause();
     });
-    tall.addEventListener('change', reset); // 横長と縦が入れ替わる幅をまたいだら、止め絵に戻す
+    phone.addEventListener('change', reset); // スマホ用と PC 用が入れ替わる幅をまたいだら、止め絵に戻す
     calm.addEventListener('change', () => calm.matches && reset());
+    addEventListener('pageshow', (e) => {
+      if (e.persisted && phone.matches) finish(); // 「戻る」で開き直したときも、自動では流さない
+    });
 
     function start() {
       button.hidden = false;
-      wanted = !calm.matches && !saving;
+      wanted = 'auto' in root.dataset && (!phone.matches || root.classList.contains('big'));
       label();
       new IntersectionObserver(
         (entries) => {
-          seen = entries[entries.length - 1].isIntersecting;
           if (!wanted) return;
-          if (seen) play();
+          if (entries[entries.length - 1].isIntersecting) play();
           else video.pause();
         },
         { threshold: 0.25 }
-      ).observe(root);
+      ).observe(frame);
     }
     if (document.readyState === 'complete') start();
     else addEventListener('load', start);
@@ -100,6 +195,9 @@ const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の
 </script>
 
 <style>
+  .top-video {
+    position: relative;
+  }
   .frame {
     position: relative;
     overflow: hidden;
@@ -114,6 +212,9 @@ const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の
     height: 100%;
     object-fit: cover;
   }
+  .square {
+    display: none;
+  }
   .frame video {
     opacity: 0;
     transition: opacity 0.5s;
@@ -123,7 +224,8 @@ const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の
   }
   button {
     position: absolute;
-    right: 12px;
+    z-index: 1;
+    right: calc(var(--gutter) + 12px);
     bottom: 12px;
     display: grid;
     place-items: center;
@@ -147,6 +249,7 @@ const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の
   svg {
     fill: currentColor;
   }
+  .i-again,
   .i-pause,
   .on .i-play {
     display: none;
@@ -154,12 +257,84 @@ const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の
   .on .i-pause {
     display: inline;
   }
+
   @media (max-width: 600px) {
     .top-video {
+      --small: 80px; /* 縮んだときの帯の高さ */
       padding-inline: 0;
     }
     .frame {
-      aspect-ratio: 4 / 5;
+      height: var(--small);
+      aspect-ratio: auto;
+      background: #070808; /* 止め絵の端の黒に合わせる */
+      transition: height 0.6s var(--ease);
+    }
+    .big .frame {
+      height: 100vw;
+    }
+    /* 絵は大きさを変えずに上下の中央へ置き、枠だけを縮める */
+    .frame img,
+    .frame video {
+      inset: 50% 0 auto;
+      height: 100vw;
+      transform: translateY(-50%);
+    }
+    /* 縮んだときの絵。横長のまま帯の中央に置き、左右の端は帯の黒になじませる */
+    .frame .wide {
+      height: var(--small);
+      object-fit: contain;
+      mask: linear-gradient(
+        90deg,
+        #0000 calc(50% - var(--small) * 1.17),
+        #000 calc(50% - var(--small) * 0.85) calc(50% + var(--small) * 0.9),
+        #0000 calc(50% + var(--small) * 1.17)
+      );
+      transition: opacity 0.4s 0.3s; /* 動画が消えてから出す。ロゴと人物が重なって見えないように */
+    }
+    .big .wide {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .square {
+      display: block;
+      opacity: 0;
+    }
+    .big .square {
+      opacity: 1;
+      transition: opacity 0.5s;
+    }
+    .jump .frame,
+    .jump img,
+    .jump video {
+      transition: none;
+    }
+    button {
+      right: 12px;
+    }
+    /* 縮んだときは、帯の右端に小さな印だけを置く。押せる範囲は 44px のまま */
+    .top-video:not(.on) button {
+      bottom: calc((var(--small) - 44px) / 2);
+      background: none;
+      box-shadow: none;
+      color: var(--text-sub);
+    }
+    .played:not(.on) .i-play {
+      display: none;
+    }
+    .played:not(.on) .i-again {
+      display: inline;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .frame,
+      .frame img,
+      .frame video {
+        transition: none !important;
+      }
     }
   }
 </style>
