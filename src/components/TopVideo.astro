@@ -3,6 +3,8 @@
 // PC：横長の動画。流し終えたら同じ大きさの止め絵に戻す。
 // スマホ：正方形の動画。流し終えたとき、止めたとき、通り過ぎたときは、黒い細い帯（.big なし）に縮める。
 // 動きを減らす設定、通信量を節約する設定、自動再生できない端末では止め絵のまま（ボタンを押せば見られる）。
+// 本人のカットと編集画面（冒頭 3.67 秒）は、サイトの写真（--photo）に合わせて明度と彩度を下げて焼き込んである。CSS では重ねてかけない。
+// 動画や止め絵を差し替えるときは、ファイル名の番号を上げる（端末に残った古いものを出さないため）。
 import { url } from '../lib/url';
 const PHONE = '(max-width: 600px)'; // スマホ用に切り替える幅。下の CSS と同じ値にする
 ---
@@ -10,9 +12,9 @@ const PHONE = '(max-width: 600px)'; // スマホ用に切り替える幅。下�
 <div
   class="top-video container"
   data-phone={PHONE}
-  data-wide-src={url('/videos/top-wide.mp4')}
-  data-square-src={url('/videos/top-square.mp4')}
-  data-square-still={`${url('/images/top-still-square-720.jpg')} 720w, ${url('/images/top-still-square-1080.jpg')} 1080w`}
+  data-wide-src={url('/videos/top-wide-2.mp4')}
+  data-square-src={url('/videos/top-square-2.mp4')}
+  data-square-still={`${url('/images/top-still-square-2-720.jpg')} 720w, ${url('/images/top-still-square-2-1080.jpg')} 1080w`}
 >
   {/* 最初の大きさは、画面に出る前に決める。スマホで自動で流すときだけ正方形（.big）から始める */}
   <script is:inline>
@@ -32,8 +34,8 @@ const PHONE = '(max-width: 600px)'; // スマホ用に切り替える幅。下�
   <div class="frame">
     <img
       class="wide"
-      src={url('/images/top-still-wide-1280.jpg')}
-      srcset={`${url('/images/top-still-wide-800.jpg')} 800w, ${url('/images/top-still-wide-1280.jpg')} 1280w, ${url('/images/top-still-wide-1920.jpg')} 1920w`}
+      src={url('/images/top-still-wide-2-1280.jpg')}
+      srcset={`${url('/images/top-still-wide-2-800.jpg')} 800w, ${url('/images/top-still-wide-2-1280.jpg')} 1280w, ${url('/images/top-still-wide-2-1920.jpg')} 1920w`}
       sizes="(max-width: 600px) 200px, (max-width: 1360px) 91vw, 1240px"
       alt="カメラを構える加藤良輔"
       width="1920"
