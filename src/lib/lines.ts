@@ -86,7 +86,8 @@ function wrap(inner: string): string {
       for (const ch of t) {
         // かっこの前後は、切れ目にした所以外では折り返さない（指定しないと、ブラウザがそこで折り返す）
         if (at > 0 && !phrase.has(at) && (ch === '（' || (plain[at - 1] === '）' && !/[、。）]/.test(ch)))) html += '\u2060';
-        html += ch === ' ' ? '\u00a0' : ch; // DJI Mic 3 などの途中で折り返さない
+        // DJI Mic 3 などの途中では折り返さない。文節の切れ目にある空白は、折り返したときに行頭に残らないよう普通の空白にする
+        html += ch === ' ' && !phrase.has(at) && !phrase.has(at + 1) ? '\u00a0' : ch;
         at += ch.length;
         mark();
       }
