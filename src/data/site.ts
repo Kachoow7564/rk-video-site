@@ -5,7 +5,7 @@ export const SITE = {
   description:
     '横浜を拠点に、事業者様向けの映像制作を行う加藤良輔（RK.Videographer）のサイトです。企業紹介・採用動画、サービス紹介動画、セミナー・eラーニングの撮影と編集、構成・台本設計をお受けしています。',
   email: 'ryosuke.kato@rk-video.com',
-  instagram: 'https://www.instagram.com/rk.videographer/',
+  instagram: 'https://www.instagram.com/ryosuke.kato.vg/',
   // お問い合わせフォームの送り先（Google Apps Script のウェブアプリのURL）。
   // 空のあいだは、フォームの代わりにメールアドレスを案内する。設定手順は gas/README.md
   contactEndpoint: process.env.CONTACT_ENDPOINT || '',
