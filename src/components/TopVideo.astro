@@ -1,0 +1,165 @@
+---
+// トップの動画。先に止め絵を出し、ページの表示が終わってから動画を読み込んで、1回だけ流す。
+// 流し終えたら止め絵に戻す。横長と縦は画面幅で出し分け、片方だけを読み込む。
+// 動きを減らす設定、通信量を節約する設定、自動再生できない端末では止め絵のまま（ボタンを押せば見られる）。
+import { url } from '../lib/url';
+const TALL = '(max-width: 600px)'; // 縦の動画に切り替える幅。下の CSS と同じ値にする
+---
+
+<div class="top-video container" data-tall={TALL} data-wide-src={url('/videos/top-wide.mp4')} data-tall-src={url('/videos/top-tall.mp4')}>
+  <div class="frame">
+    <picture>
+      <source media={TALL} srcset={`${url('/images/top-still-tall-720.jpg')} 720w, ${url('/images/top-still-tall-1080.jpg')} 1080w`} sizes="100vw" width="1080" height="1350" />
+      <img
+        src={url('/images/top-still-wide-1280.jpg')}
+        srcset={`${url('/images/top-still-wide-800.jpg')} 800w, ${url('/images/top-still-wide-1280.jpg')} 1280w, ${url('/images/top-still-wide-1920.jpg')} 1920w`}
+        sizes="(max-width: 1360px) 91vw, 1240px"
+        alt="カメラを構える加藤良輔"
+        width="1920"
+        height="816"
+        fetchpriority="high"
+      />
+    </picture>
+    <video muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <button type="button" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path class="i-play" d="M8 5.5v13l10.5-6.5z"></path>
+        <path class="i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const root = document.querySelector('.top-video');
+    const video = root.querySelector('video');
+    const button = root.querySelector('button');
+    const tall = matchMedia(root.dataset.tall);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const saving = navigator.connection && navigator.connection.saveData;
+    let wanted = false; // 流してよい状態か（止めた、流し終えた、自動再生できなかったときは false）
+    let seen = false; // 画面に入っているか
+
+    function label() {
+      root.classList.toggle('on', wanted);
+      button.setAttribute('aria-label', wanted ? '動画を止める' : '動画を再生する');
+    }
+    function play() {
+      if (!video.getAttribute('src')) video.src = tall.matches ? root.dataset.tallSrc : root.dataset.wideSrc;
+      video.muted = true;
+      video.play().catch((e) => {
+        if (e.name === 'AbortError') return; // 読み込み中に画面の外へ出て、こちらで止めたとき
+        wanted = false;
+        label();
+      });
+    }
+    function reset() {
+      wanted = false;
+      root.classList.remove('show');
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      label();
+    }
+    video.addEventListener('playing', () => root.classList.add('show'));
+    video.addEventListener('ended', () => {
+      wanted = false;
+      root.classList.remove('show'); // 止め絵に戻す
+      label();
+    });
+    video.addEventListener('error', () => {
+      if (video.getAttribute('src')) reset();
+    });
+    button.addEventListener('click', () => {
+      wanted = !wanted;
+      label();
+      if (wanted) play();
+      else video.pause();
+    });
+    tall.addEventListener('change', reset); // 横長と縦が入れ替わる幅をまたいだら、止め絵に戻す
+    calm.addEventListener('change', () => calm.matches && reset());
+
+    function start() {
+      button.hidden = false;
+      wanted = !calm.matches && !saving;
+      label();
+      new IntersectionObserver(
+        (entries) => {
+          seen = entries[entries.length - 1].isIntersecting;
+          if (!wanted) return;
+          if (seen) play();
+          else video.pause();
+        },
+        { threshold: 0.25 }
+      ).observe(root);
+    }
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start);
+  })();
+</script>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background: #0b0c0d;
+    aspect-ratio: 1920 / 816;
+  }
+  .frame img,
+  .frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .frame video {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .show video {
+    opacity: 1;
+  }
+  button {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(18 26 27 / 0.6);
+    box-shadow: inset 0 0 0 1px rgb(236 238 237 / 0.35);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:hover {
+    background: rgb(18 26 27 / 0.9);
+  }
+  svg {
+    fill: currentColor;
+  }
+  .i-pause,
+  .on .i-play {
+    display: none;
+  }
+  .on .i-pause {
+    display: inline;
+  }
+  @media (max-width: 600px) {
+    .top-video {
+      padding-inline: 0;
+    }
+    .frame {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

@@ -3,15 +3,12 @@ import Base from '../layouts/Base.astro';
 import ContactCta from '../components/ContactCta.astro';
 import Lines from '../components/Lines.astro';
 import Phrased from '../components/Phrased.astro';
+import TopVideo from '../components/TopVideo.astro';
 import { WORKS } from '../data/works';
 import { SITE } from '../data/site';
 import { url } from '../lib/url';
 
 const featured = WORKS.filter((w) => w.featured);
-
-// トップのダイジェスト映像。ファイルを public/video/ に置いたらパスを入れる。
-// 空のあいだは写真を表示する。
-const HERO_VIDEO = '';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -28,6 +25,7 @@ const jsonLd = {
 ---
 
 <Base jsonLd={jsonLd}>
+  <TopVideo />
   <section class="container hero load" aria-labelledby="philosophy">
     <span class="label">Philosophy</span>
     <h1 id="philosophy" class="display"><Phrased text="事業を|理解する|ことから、" /><br /><Phrased text="映像は|始まる。" /></h1>
@@ -38,31 +36,16 @@ const jsonLd = {
 
   {/* 写真全体が About への入口。左下に文字を重ねる（Contact の帯と同じ作り） */}
   <a class="wide" href={url('/about/')}>
-    {
-      HERO_VIDEO ? (
-        <video
-          class="hero-video"
-          poster={url('/images/about-street-1400.jpg')}
-          data-src={url(HERO_VIDEO)}
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-label="制作した映像のダイジェスト"
-        />
-      ) : (
-        <img
-          class="self-photo"
-          src={url('/images/about-street-1400.jpg')}
-          srcset={`${url('/images/about-street-800.jpg')} 800w, ${url('/images/about-street-1400.jpg')} 1400w, ${url('/images/about-street-1920.jpg')} 1920w, ${url('/images/about-street-2560.jpg')} 2560w`}
-          sizes="100vw"
-          alt="撮影機材を持って街に立つ加藤良輔"
-          width="1400"
-          height="933"
-          fetchpriority="high"
-        />
-      )
-    }
+    <img
+      class="self-photo"
+      src={url('/images/about-street-1400.jpg')}
+      srcset={`${url('/images/about-street-800.jpg')} 800w, ${url('/images/about-street-1400.jpg')} 1400w, ${url('/images/about-street-1920.jpg')} 1920w, ${url('/images/about-street-2560.jpg')} 2560w`}
+      sizes="100vw"
+      alt="撮影機材を持って街に立つ加藤良輔"
+      width="1400"
+      height="933"
+      loading="lazy"
+    />
     <span class="over">
       <span class="container over-row">
         <span class="word display">About</span>
@@ -114,24 +97,9 @@ const jsonLd = {
   <ContactCta />
 </Base>
 
-{
-  HERO_VIDEO && (
-    <script is:inline>
-      {/* 映像は、ページの表示が終わってから読み込む。通信量を節約する設定や、動きを減らす設定の人には流さない */}
-      {`addEventListener('load', () => {
-        const v = document.querySelector('.hero-video');
-        const save = navigator.connection && navigator.connection.saveData;
-        if (!v || save || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        v.src = v.dataset.src;
-        v.play().catch(() => {});
-      });`}
-    </script>
-  )
-}
-
 <style>
   .hero {
-    padding-block: var(--page-top) var(--block-gap);
+    padding-block: clamp(40px, 4.5vw, 64px) var(--block-gap);
   }
   .hero h1 {
     margin-top: var(--label-gap);
@@ -157,8 +125,7 @@ const jsonLd = {
     color: var(--text);
     text-decoration: none;
   }
-  .wide img,
-  .wide video {
+  .wide img {
     display: block;
     width: 100%;
     aspect-ratio: 21 / 9;
@@ -299,8 +266,7 @@ const jsonLd = {
   }
 
   @media (max-width: 760px) {
-    .wide img,
-    .wide video {
+    .wide img {
       aspect-ratio: 4 / 3;
       object-position: 8% 50%;
     }
