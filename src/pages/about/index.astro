@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import Lines from '../../components/Lines.astro';
 import Phrased from '../../components/Phrased.astro';
+import { SITE } from '../../data/site';
 import { url } from '../../lib/url';
 
 const services = [
@@ -13,6 +14,15 @@ const services = [
   '企業紹介・採用向け動画',
   '写真撮影・イベント撮影・ライブ配信',
   '撮影・編集の講座',
+];
+
+const business = [
+  ['屋号', 'RK.Videographer'],
+  ['氏名', '加藤良輔（個人事業主）'],
+  ['所在地', '神奈川県横浜市'],
+  ['開業', '2024年8月'],
+  ['事業内容', '映像の企画・構成、撮影、編集'],
+  ['インボイス', '登録済み（登録番号は請求書に記載）'],
 ];
 ---
 
@@ -84,6 +94,24 @@ const services = [
         {services.map((s) => <li class="display"><Phrased text={s} /></li>)}
       </ul>
     </section>
+
+    <section class="business grid12 rise" aria-labelledby="business">
+      <h2 id="business" class="display">事業者情報</h2>
+      <dl>
+        {
+          business.map(([k, v]) => (
+            <div>
+              <dt class="caption dim">{k}</dt>
+              <dd><Phrased text={v} /></dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt class="caption dim">連絡先</dt>
+          <dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
+        </div>
+      </dl>
+    </section>
   </div>
 
   <ContactCta lead="まずはお気軽にお問い合わせください。" />
@@ -154,12 +182,44 @@ const services = [
     line-height: 1.5;
   }
 
+  .business {
+    margin-top: var(--section-gap);
+    row-gap: var(--label-gap);
+    align-items: start;
+  }
+  .business h2 {
+    grid-column: 1 / 5;
+    font-size: var(--fs-name);
+    line-height: 1.5;
+  }
+  .business dl {
+    grid-column: 5 / 13;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .business dl div {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    gap: 0 16px;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .business dd {
+    margin: 0;
+    color: var(--text-sub);
+  }
+
   @media (max-width: 1023px) {
     .pair.reverse .body {
       grid-column: 7 / 13;
     }
   }
   @media (max-width: 760px) {
+    .business dl div {
+      grid-template-columns: 5em 1fr;
+      gap: 0 12px;
+    }
     .photo img {
       aspect-ratio: 16 / 10;
     }
