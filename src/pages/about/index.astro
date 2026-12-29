@@ -22,7 +22,7 @@ const business = [
   ['所在地', '神奈川県横浜市'],
   ['開業', '2024年8月'],
   ['事業内容', '映像の企画・構成、撮影、編集、写真撮影、ライブ配信、講座'],
-  ['インボイス', '登録済み（登録番号は請求書に記載）'],
+  ['インボイス', '登録済み（番号は請求書に記載）'],
 ];
 ---
 
@@ -219,6 +219,13 @@ const business = [
     .business dl div {
       grid-template-columns: 5em 1fr;
       gap: 0 12px;
+    }
+    /* 幅375pxでも、インボイスの行が1行に収まるように詰める */
+    @media (max-width: 389px) {
+      .business dl div {
+        grid-template-columns: 4.5em 1fr;
+        gap: 0 8px;
+      }
     }
     .photo img {
       aspect-ratio: 16 / 10;
