@@ -1,0 +1,53 @@
+---
+// 加藤本人の閲覧をアクセス解析から外すためのページ。開いたブラウザに印を残し、以後は計測タグを読み込まない（Base.astro）。
+// どこからもリンクせず、検索結果とサイトマップにも出さない。
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="アクセス解析の設定" noindex noAnalytics>
+  <section class="container page">
+    <span class="label">Analytics</span>
+    <h1 class="display page-title">アクセス解析の設定</h1>
+    <p class="state" id="state" role="status">JavaScript が使えないため、設定できません。</p>
+    <button type="button" id="toggle" hidden></button>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    const KEY = 'rk-no-analytics';
+    const state = document.getElementById('state');
+    const toggle = document.getElementById('toggle');
+    let off;
+    function set(next) {
+      try {
+        if (next) localStorage.setItem(KEY, '1');
+        else localStorage.removeItem(KEY);
+        off = localStorage.getItem(KEY) === '1';
+      } catch (e) {
+        state.textContent = 'このブラウザでは設定を保存できませんでした。';
+        return;
+      }
+      state.textContent = off ? 'このブラウザでの閲覧は、数えません。' : 'このブラウザでの閲覧を、数えます。';
+      toggle.textContent = off ? '数えるように戻す' : '数えないようにする';
+      toggle.hidden = false;
+    }
+    toggle.addEventListener('click', () => set(!off));
+    set(true); // 開くだけで「数えない」になる
+  })();
+</script>
+
+<style>
+  .state {
+    margin: var(--head-gap) 0 28px;
+  }
+  button {
+    padding: 14px 28px;
+    border: 1px solid var(--accent);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>

@@ -11,9 +11,10 @@ interface Props {
   image?: string; // OGP 画像（public からのパス）
   jsonLd?: object;
   noindex?: boolean; // 404 など、検索結果に出さないページ
+  noAnalytics?: boolean; // アクセス解析に数えないページ
 }
 
-const { title, description = SITE.description, image = '/images/about-street-1400.jpg', jsonLd, noindex = false } = Astro.props;
+const { title, description = SITE.description, image = '/images/about-street-1400.jpg', jsonLd, noindex = false, noAnalytics = false } = Astro.props;
 const fullTitle = title ? `${title}｜${SITE.titleSuffix}` : SITE.titleSuffix;
 const canonical = new URL(stripBase(Astro.url.pathname), Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
@@ -51,14 +52,24 @@ const fontFace = `@font-face{font-family:'RK Display';src:url('${fontUrl}') form
     {
       SITE.gaId && !SITE.noindex && (
         <Fragment>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`} />
-          <script is:inline define:vars={{ gaId: SITE.gaId }}>
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-              dataLayer.push(arguments);
+          {/* 計測しない設定（/no-analytics/ で切り替える）のブラウザでは、計測タグを読み込まない */}
+          <script is:inline define:vars={{ gaId: SITE.gaId, never: noAnalytics }}>
+            let off = never;
+            try {
+              off = off || localStorage.getItem('rk-no-analytics') === '1';
+            } catch (e) {}
+            if (!off) {
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = function () {
+                dataLayer.push(arguments);
+              };
+              gtag('js', new Date());
+              gtag('config', gaId);
+              const tag = document.createElement('script');
+              tag.async = true;
+              tag.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+              document.head.append(tag);
             }
-            gtag('js', new Date());
-            gtag('config', gaId);
           </script>
         </Fragment>
       )

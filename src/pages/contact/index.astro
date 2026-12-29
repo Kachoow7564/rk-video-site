@@ -89,6 +89,9 @@ const endpoint = SITE.contactEndpoint;
           form.reset();
           button.disabled = false;
           show('送信しました。内容を確認のうえ、原則24時間以内にご返信いたします。', 'ok');
+          // 送信できた回数だけをアクセス解析に送る（入力された内容は送らない）。
+          // 受け口が迷惑送信として捨てるもの（gas/contact.gs の website と MIN_ELAPSED_MS）は数えない
+          if (window.gtag && !data.website && data.elapsed >= 3000) window.gtag('event', 'generate_lead');
         } catch (e) {
           button.disabled = false;
           if (e.message === 'too_many') {
