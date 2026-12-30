@@ -50,7 +50,7 @@ const endpoint = SITE.contactEndpoint;
           <p class="consent">
             送信いただいた内容は、お問い合わせへの回答とご相談への対応に使用します。詳しくは<a href={url('/privacy/')}>個人情報の取り扱い</a>をご覧ください。
           </p>
-          <p class="consent">内容を確認のうえ、原則24時間以内にご返信いたします。</p>
+          <p class="consent">内容を確認のうえ、休業日を除き、原則24時間以内にご返信いたします。</p>
           <button type="submit">送信する</button>
           <p class="status" role="status" aria-live="polite" />
         </form>
@@ -89,7 +89,7 @@ const endpoint = SITE.contactEndpoint;
           if (!json.ok) throw new Error(json.error || 'failed');
           form.reset();
           button.disabled = false;
-          show('送信しました。内容を確認のうえ、原則24時間以内にご返信いたします。', 'ok');
+          show('送信しました。<br>内容を確認のうえ、休業日を除き、原則24時間以内にご返信いたします。', 'ok');
           // 送信できた回数だけをアクセス解析に送る（入力された内容は送らない）。
           // 受け口が迷惑送信として捨てるもの（gas/contact.gs の website と MIN_ELAPSED_MS）は数えない
           if (window.gtag && !data.website && data.elapsed >= 3000) window.gtag('event', 'generate_lead');
