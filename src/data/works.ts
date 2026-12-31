@@ -22,7 +22,7 @@ export type Work = {
   video?: Video;
   short?: Video; // 縦型の短尺版。本編の下に小さく置く
   more?: Clips[]; // 同じ依頼で作ったほかの動画。本編の下に、見出しつきで並べる
-  summary?: { purpose: string; making?: string; role: string; length: string; credit?: string; confirmed: boolean };
+  summary?: { purpose: string; making?: string; role: string; period?: string; length: string; credit?: string; confirmed: boolean };
   stills: Still[]; // public/images/works/<slug>/<n>-800.jpg, <n>-1600.jpg
 };
 
@@ -49,6 +49,25 @@ export const WORKS: Work[] = [
     },
     // 1枚目は冒頭の製品CG
     stills: wide(5),
+  },
+  {
+    slug: 'kitahara-academy',
+    category: 'プロモーション映像', // 呼び方は加藤さんの指定（2026-12-31）。「入会案内」とは書かない
+    client: '北原孝彦アカデミー',
+    industry: '',
+    thumb: 'kitahara-academy',
+    video: { provider: 'file', src: 'kitahara-academy', w: 1920, h: 1080 },
+    // Web・SNSでの掲載は許諾済み（2026-12-31 加藤さん確認）。受講生お一人が大きく写るコマは静止画に使わない
+    summary: {
+      purpose: '北原孝彦アカデミーを、北原さんの講義の声で紹介する',
+      making:
+        '画面の文字も講義の言葉から選びました。場面はほぼすべて切り替えるだけでつなぎ、終盤は北原さんの眼差しに比重を置いています。',
+      role: '構成、撮影の一部、編集',
+      period: '2026年8月',
+      length: '約1分30秒',
+      confirmed: true,
+    },
+    stills: wide(4, 680),
   },
   {
     slug: 'hitotoshite',
