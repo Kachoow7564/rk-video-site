@@ -162,17 +162,6 @@ const img = (n: number, w: number) => url(`/images/works/${work.slug}/${n}-${w}.
   .clips :global(.video.tall) {
     width: 100%;
   }
-  /* 小さく並べた動画では、再生ボタンを左下に寄せる（中央に置くと、顔やお名前の文字に重なるため） */
-  .more .clips :global(.file-play .play) {
-    left: 6%;
-    top: auto;
-    bottom: 6%;
-    width: clamp(30px, 11cqw, 44px);
-    transform: none;
-  }
-  .more .clips :global(.file-play .play::after) {
-    font-size: clamp(10px, 3.4cqw, 14px);
-  }
   .clips p {
     margin: 12px 0 0;
     color: var(--text-sub);

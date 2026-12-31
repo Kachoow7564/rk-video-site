@@ -2,7 +2,7 @@
 // 作例の動画。YouTube は再生前の画像（16:9、<thumb>-poster-800/1600.jpg）を先に見せ、押したときにプレーヤーを読み込む（ページを軽く保つため）。
 // Adobe（Adobe Portfolio に置いた動画）は、プレーヤー側でサムネイルを出すので、そのまま埋め込む。
 // 2026-12-07 の決定：Adobe の契約を続ける前提で、YouTube には移さない。再生できなくなったら置き場所を移す。
-// file（サイトに直接置いた動画）は、押すまで読み込まない（preload="none"）。再生前は <src>.jpg と、Adobe のプレーヤーに揃えた白い丸の再生ボタンを出し、操作バーは隠す。
+// file（サイトに直接置いた動画）は、押すまで読み込まない（preload="none"）。再生前は <src>.jpg を少し暗くし、右下に半透明の再生ボタンを出して、操作バーは隠す（2026-12-31 加藤さんの指定。YouTube も同じ見え方）。
 import type { Work, Video } from '../data/works';
 import { url } from '../lib/url';
 
@@ -58,7 +58,7 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
 </div>
 
 <script is:inline>
-  // サイトに直接置いた動画：再生前は白い丸の再生ボタンだけを見せ、押したら外して操作バーを出し、再生する。
+  // サイトに直接置いた動画：再生前は再生ボタンだけを見せ、押したら外して操作バーを出し、再生する。
   // スクリプトが動かない環境では操作バーで再生できるよう、controls は HTML に残しておく
   document.querySelectorAll('.file-play').forEach((b) => {
     const v = b.previousElementSibling;
@@ -119,16 +119,25 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
     height: 100%;
     object-fit: cover;
   }
-  .play {
+  /* 再生前は画を30%暗くして、止まっている状態だと分かるようにする。押すと .facade ごと外れ、元の明るさで再生する */
+  .facade::before {
+    content: '';
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: clamp(64px, 9vw, 96px);
+    inset: 0;
+    background: rgb(0 0 0 / 0.3);
+  }
+  /* 再生ボタン：どの動画も同じ形。薄く暗い半透明の丸に、白い細い輪郭と三角。画像のどこを押しても再生する（ボタンは画像全体） */
+  .play {
+    --d: clamp(28px, 12cqw, 72px); /* 小さく並べたときは、動画の幅に合わせて縮める */
+    position: absolute;
+    right: 3cqw;
+    bottom: 2.4cqw;
+    width: var(--d);
     aspect-ratio: 1;
-    border: 1px solid rgb(255 255 255 / 0.85);
+    border: 1.5px solid #fff;
     border-radius: 50%;
-    background: rgb(43 47 48 / 0.5);
-    transform: translate(-50%, -50%);
+    background: rgb(20 24 25 / 0.42);
+    box-shadow: 0 0 10px rgb(0 0 0 / 0.25);
     transition: background 0.3s;
   }
   .play::after {
@@ -136,33 +145,14 @@ const ratio = v.provider === 'file' ? `${v.w} / ${v.h}` : '16 / 9';
     position: absolute;
     left: 54%;
     top: 50%;
-    border-style: solid;
-    border-width: 0.6em 0 0.6em 1em;
-    border-color: transparent transparent transparent #fff;
-    font-size: clamp(14px, 1.6vw, 18px);
+    width: 30%;
+    height: 36%;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
     transform: translate(-50%, -50%);
   }
   .facade:hover .play,
   .facade:focus-visible .play {
     background: var(--brand);
-  }
-  /* サイトに直接置いた動画：明るい場面の上でも見えるよう、Adobe のプレーヤーと同じ白い丸にする */
-  .file-play .play {
-    width: clamp(44px, 16cqw, 80px); /* 小さく並べたときは、動画の幅に合わせて縮める */
-    border: 0;
-    background: #fff;
-    box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
-  }
-  .file-play .play::after {
-    border-color: transparent transparent transparent var(--bg);
-    font-size: clamp(14px, 5.2cqw, 26px);
-  }
-  .file-play:hover .play,
-  .file-play:focus-visible .play {
-    background: var(--brand);
-  }
-  .file-play:hover .play::after,
-  .file-play:focus-visible .play::after {
-    border-color: transparent transparent transparent #fff;
   }
 </style>
