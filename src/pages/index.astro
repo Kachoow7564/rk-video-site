@@ -57,7 +57,7 @@ const jsonLd = {
   <section class="container works" aria-labelledby="selected-works">
     <div class="works-head rise">
       <span class="label">Selected Works</span>
-      <h2 id="selected-works" class="display"><Phrased text="業種や|目的は|異なっても、" /><br /><Phrased text="まず|事業の話を|うかがう|ところから|始めます。" /></h2>
+      <h2 id="selected-works" class="display"><Phrased text="業種や|目的は|異なっても、" /><br /><Phrased text="まず|事業の話を|うかがう|" /><wbr /><span class="keep"><Phrased text="ところから|始めます。" /></span></h2>
     </div>
     <ul class="rows">
       {
@@ -146,6 +146,10 @@ const jsonLd = {
     position: absolute;
     z-index: 1;
     inset: auto 0 clamp(16px, 3vw, 40px);
+  }
+  /* 「始めます。」だけを最後の行に残さない。文字を大きくして1行に入らないときは、中の切れ目で折り返す */
+  .keep {
+    display: inline-block;
   }
   .over-row {
     display: flex;

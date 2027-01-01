@@ -2,7 +2,7 @@
 // Contact への誘導。
 // 写真あり（既定）：後ろ姿の写真の左下に Contact の文字を重ねる。写真全体が押せる。
 // photo={false}：写真なしの大きな1行（実績の各ページ用。作品のあとに本人の写真を出さない）。上に罫線を引く。
-// lead を渡すと前文つき（読み終えた後のページ用）、省略すると前文なし（Home 用）
+// lead を渡すと前文つき（読み終えた後のページ用）、省略すると前文なし（Home 用）。前文がないときは、行き先が日本語でも分かるよう「お問い合わせ」を小さく添える
 import { line } from '../lib/lines';
 import { url } from '../lib/url';
 
@@ -39,6 +39,7 @@ const { lead, photo = true } = Astro.props;
       <span class="row">
         <span class="text">
           <span class="word display">Contact</span>
+          {!lead && <span class="ja">お問い合わせ</span>}
         </span>
         <span class="arrow" aria-hidden="true">→</span>
       </span>
@@ -74,6 +75,19 @@ const { lead, photo = true } = Astro.props;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.12em;
     transition: text-decoration-color 0.3s;
+  }
+  .text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px clamp(12px, 1.6vw, 24px);
+  }
+  .ja {
+    font-size: clamp(0.8rem, 1.3vw, 1.1rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
   }
   .arrow {
     line-height: 1;
